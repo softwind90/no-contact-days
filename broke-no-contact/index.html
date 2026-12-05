@@ -6,6 +6,9 @@
     <title>Broke No Contact? Reset Your Streak After Texting an Ex</title>
     <meta name="description" content="Broke no contact after texting your ex? Stop the follow-up spiral, save a clean reset date, understand the trigger, and restart your streak." />
     <link rel="canonical" href="https://www.thenocontacttracker.com/broke-no-contact/" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="../styles.css" />
     <script type="application/ld+json">
       {
@@ -122,28 +125,30 @@
       </div>
     </footer>
     <script src="../analytics.js"></script>
+    <script src="../date-utils.js"></script>
     <script>
-      function normalizeDateInput(value) {
-        const trimmed = String(value || "").trim();
-        return /^\d{8}$/.test(trimmed) ? `${trimmed.slice(0, 4)}-${trimmed.slice(4, 6)}-${trimmed.slice(6)}` : trimmed;
-      }
-
-      function isValidISODate(value) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-        const [year, month, day] = value.split("-").map(Number);
-        const date = new Date(year, month - 1, day);
-        return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-      }
+      const {
+        normalizeDateInput,
+        isValidISODate,
+        calendarDaysBetween,
+        syncLastContactDate
+      } = window.NoContactDateUtils;
 
       document.querySelector("#triggerButton").addEventListener("click", () => {
-        const resetDate = normalizeDateInput(document.querySelector("#resetDate").value);
+        const input = document.querySelector("#resetDate");
+        const resetDate = normalizeDateInput(input.value);
         const result = document.querySelector("#triggerResult");
         if (!isValidISODate(resetDate)) {
           result.textContent = "Use a valid date like 2026-07-24 or 20260724.";
           return;
         }
-        localStorage.setItem("no-contact-calculator-date", resetDate);
-        result.textContent = "Reset date saved in this browser. Your next clean choice starts now.";
+        if (calendarDaysBetween(resetDate) < 0) {
+          result.textContent = "The reset date cannot be in the future.";
+          return;
+        }
+        input.value = resetDate;
+        syncLastContactDate(resetDate, undefined, { updateTrackerProfile: true });
+        result.textContent = "Reset date saved and synced with your tracker. Your next clean choice starts now.";
         document.querySelector("#openCalculator").classList.remove("hidden");
         window.trackEvent?.("broke_no_contact_reset_saved", { hasTrigger: Boolean(document.querySelector("#triggerNote").value.trim()) });
       });

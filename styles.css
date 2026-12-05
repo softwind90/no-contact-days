@@ -1952,7 +1952,7 @@ body.home-page {
   --dream-line: rgba(211, 235, 234, 0.24);
   min-height: 100vh;
   color: var(--dream-ink);
-  background: #081b2a url("./assets/moonlit-mist-lake.png") center top / cover fixed no-repeat;
+  background: #081b2a url("./assets/moonlit-mist-lake.jpg") center top / cover fixed no-repeat;
 }
 
 body.home-page::before {
@@ -2401,7 +2401,7 @@ body:not(.home-page) {
   --content-muted: #50645f;
   --content-line: rgba(105, 144, 137, 0.22);
   color: var(--content-ink);
-  background: #081b2a url("./assets/moonlit-mist-lake.png") center top / cover fixed no-repeat;
+  background: #081b2a url("./assets/moonlit-mist-lake.jpg") center top / cover fixed no-repeat;
 }
 
 body:not(.home-page)::before {

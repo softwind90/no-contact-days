@@ -1,4 +1,16 @@
-const storeKey = "no-contact-days-mvp";
+const {
+  TRACKER_STORE_KEY: storeKey,
+  todayISO,
+  normalizeDateInput,
+  isValidISODate,
+  calendarDaysBetween,
+  daysBetween,
+  addDaysISO,
+  formatShortDate: formatDate,
+  readSavedLastContactDate,
+  syncLastContactDate,
+  clearSavedCalculatorDate
+} = window.NoContactDateUtils;
 
 const defaultState = {
   profile: null,
@@ -22,39 +34,15 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem(storeKey, JSON.stringify(state));
-}
-
-function todayISO() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function normalizeDateInput(value) {
-  const trimmed = String(value || "").trim();
-  if (/^\d{8}$/.test(trimmed)) {
-    return `${trimmed.slice(0, 4)}-${trimmed.slice(4, 6)}-${trimmed.slice(6)}`;
+  try {
+    localStorage.setItem(storeKey, JSON.stringify(state));
+  } catch {
+    /* Storage is optional. */
   }
-  return trimmed;
-}
-
-function isValidISODate(value) {
-  if (!value) return true;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-}
-
-function daysBetween(dateA, dateB = todayISO()) {
-  if (!dateA) return 0;
-  const start = new Date(`${dateA}T00:00:00`);
-  const end = new Date(`${dateB}T00:00:00`);
-  const diff = Math.floor((end - start) / 86400000);
-  return Math.max(diff, 0);
-}
-
-function formatDate(dateString) {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(`${dateString}T00:00:00`));
+  const activeDate = state.profile?.lastContactDate || state.profile?.breakupDate;
+  if (activeDate) {
+    syncLastContactDate(activeDate);
+  }
 }
 
 function escapeHTML(value) {
@@ -64,6 +52,10 @@ function escapeHTML(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function getCounterStartDate(profile = state.profile) {
+  return profile?.lastContactDate || profile?.breakupDate || "";
 }
 
 function render() {
@@ -78,11 +70,11 @@ function render() {
   $("#dashboard").classList.remove("hidden");
   document.body.classList.add("has-tracker");
 
-  const { personName, breakupDate, startDate, lastContactDate } = state.profile;
-  const counterStartDate = lastContactDate || breakupDate;
+  const { personName, breakupDate, startDate } = state.profile;
+  const counterStartDate = getCounterStartDate();
   const apartDays = breakupDate ? daysBetween(breakupDate) : 0;
   const noContactDays = daysBetween(counterStartDate);
-  const togetherDays = startDate ? daysBetween(startDate, breakupDate) : 0;
+  const togetherDays = startDate && breakupDate ? daysBetween(startDate, breakupDate) : 0;
   const milestoneDays = [7, 14, 30, 60, 90, 100, 180, 365];
   const upcomingMilestone = milestoneDays.find((day) => day > noContactDays);
 
@@ -138,7 +130,8 @@ function renderVault() {
 }
 
 function renderTimeline() {
-  const apartDays = daysBetween(state.profile.breakupDate);
+  const counterStartDate = getCounterStartDate();
+  const noContactDays = daysBetween(counterStartDate);
   const milestoneText = [
     [1, "Day 1", "Everything may still feel loud, but you started tracking instead of reaching out."],
     [7, "Day 7", "The first week matters. You gave yourself space through the hardest early stretch."],
@@ -150,27 +143,36 @@ function renderTimeline() {
   ];
 
   const milestones = milestoneText
-    .filter(([day]) => apartDays >= day)
-    .map(([day, title, text]) => ({ day, title, text, kind: "milestone" }));
+    .filter(([day]) => noContactDays >= day)
+    .map(([day, title, text]) => ({
+      sortDay: day,
+      heading: `${title} milestone`,
+      text,
+      kind: "milestone"
+    }));
 
-  const checkins = state.checkins.map((item) => ({
-    day: daysBetween(state.profile.breakupDate, item.date),
-    title: `${formatDate(item.date)} · Missing level ${item.missLevel}/10`,
-    text: item.note || (item.urge ? "You felt the urge to contact them, and you came here first." : "You completed a quiet check-in today."),
-    kind: "checkin"
-  }));
+  const checkins = state.checkins.map((item) => {
+    const rawDay = calendarDaysBetween(counterStartDate, item.date);
+    const daySuffix = Number.isFinite(rawDay) && rawDay >= 0 ? `Day ${rawDay}` : "Earlier streak";
+    return {
+      sortDay: Number.isFinite(rawDay) ? rawDay : -99999,
+      heading: `${formatDate(item.date)} · Missing level ${item.missLevel}/10 · ${daySuffix}`,
+      text: item.note || (item.urge ? "You felt the urge to contact them, and you came here first." : "You completed a quiet check-in today."),
+      kind: "checkin"
+    };
+  });
 
-  const nodes = [...milestones, ...checkins].sort((a, b) => b.day - a.day);
+  const nodes = [...milestones, ...checkins].sort((a, b) => b.sortDay - a.sortDay);
   $("#timelineList").innerHTML = nodes.length
     ? nodes
         .map((item) => `
           <div class="timeline-node">
-            <strong>${escapeHTML(item.title)} · Day ${item.day}</strong>
+            <strong>${escapeHTML(item.heading)}</strong>
             <p>${escapeHTML(item.text)}</p>
           </div>
         `)
         .join("")
-    : `<div class="timeline-node"><strong>Day 0</strong><p>Your recovery milestones will appear here after you start your tracker.</p></div>`;
+    : `<div class="timeline-node"><strong>Day 0</strong><p>Your recovery milestones will appear here as your no-contact streak grows.</p></div>`;
 }
 
 function updateShareText(force = false) {
@@ -200,65 +202,108 @@ function drawShareCard() {
   if (!state.profile) return;
   const canvas = $("#shareCanvas");
   const ctx = canvas.getContext("2d");
-  const apartDays = daysBetween(state.profile.breakupDate);
-  const name = $("#hideName").checked ? "someone" : state.profile.personName;
+  const counterStartDate = getCounterStartDate();
+  const noContactDays = daysBetween(counterStartDate);
+  const personName = (state.profile.personName || "").trim();
+  const showName = !$("#hideName").checked && Boolean(personName);
+  const cardHeadline = showName ? `No contact with ${personName}` : "No contact streak";
   const text = $("#shareText").value.trim() || "I did not text them today. I came back to myself instead.";
 
   const width = canvas.width;
   const height = canvas.height;
 
   ctx.clearRect(0, 0, width, height);
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, "#fffaf1");
-  bg.addColorStop(0.42, "#f2f6ef");
-  bg.addColorStop(1, "#efe7df");
+
+  // Moonlit Mist background gradient
+  const bg = ctx.createLinearGradient(0, 0, width * 0.4, height);
+  bg.addColorStop(0, "#071724");
+  bg.addColorStop(0.52, "#0f293c");
+  bg.addColorStop(1, "#183c4f");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
-  const glow = ctx.createRadialGradient(820, 160, 40, 820, 160, 440);
-  glow.addColorStop(0, "rgba(183, 125, 99, 0.22)");
-  glow.addColorStop(1, "rgba(183, 125, 99, 0)");
-  ctx.fillStyle = glow;
+  // Top-right moonlight glow
+  const topGlow = ctx.createRadialGradient(840, 190, 30, 840, 190, 480);
+  topGlow.addColorStop(0, "rgba(155, 218, 206, 0.28)");
+  topGlow.addColorStop(0.55, "rgba(116, 179, 173, 0.1)");
+  topGlow.addColorStop(1, "rgba(155, 218, 206, 0)");
+  ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, width, height);
 
-  ctx.fillStyle = "rgba(255, 253, 250, 0.76)";
-  roundRect(ctx, 94, 94, 892, 1162, 34);
+  // Lower mist glow
+  const lowerGlow = ctx.createRadialGradient(220, 1140, 20, 220, 1140, 520);
+  lowerGlow.addColorStop(0, "rgba(128, 196, 186, 0.16)");
+  lowerGlow.addColorStop(1, "rgba(128, 196, 186, 0)");
+  ctx.fillStyle = lowerGlow;
+  ctx.fillRect(0, 0, width, height);
+
+  // Translucent dark glass frame
+  ctx.fillStyle = "rgba(10, 29, 43, 0.72)";
+  roundRect(ctx, 88, 88, 904, 1174, 38);
   ctx.fill();
 
-  ctx.strokeStyle = "rgba(63, 95, 80, 0.18)";
-  ctx.lineWidth = 3;
-  roundRect(ctx, 94, 94, 892, 1162, 34);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(183, 125, 99, 0.22)";
-  roundRect(ctx, 132, 132, 816, 1086, 24);
+  ctx.strokeStyle = "rgba(224, 244, 241, 0.28)";
+  ctx.lineWidth = 2.5;
+  roundRect(ctx, 88, 88, 904, 1174, 38);
   ctx.stroke();
 
-  ctx.fillStyle = "#b77d63";
-  ctx.font = "800 32px system-ui, sans-serif";
-  ctx.fillText("NO CONTACT DAYS", 174, 214);
+  ctx.strokeStyle = "rgba(155, 218, 206, 0.16)";
+  ctx.lineWidth = 1.5;
+  roundRect(ctx, 124, 124, 832, 1102, 26);
+  ctx.stroke();
 
-  ctx.fillStyle = "#3f5f50";
+  // Brand eyebrow
+  ctx.fillStyle = "#9bdace";
+  ctx.font = "700 30px system-ui, -apple-system, sans-serif";
+  ctx.fillText("NO CONTACT DAYS", 174, 218);
+
+  // Moon emblem
+  ctx.save();
+  ctx.fillStyle = "rgba(155, 218, 206, 0.14)";
   ctx.beginPath();
-  ctx.arc(858, 202, 46, 0, Math.PI * 2);
+  ctx.arc(854, 206, 48, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#fffdfa";
-  ctx.font = "900 44px system-ui, sans-serif";
-  ctx.fillText("N", 844, 218);
+  ctx.fillStyle = "#e8f6f4";
+  ctx.beginPath();
+  ctx.arc(852, 206, 28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#0e283b";
+  ctx.beginPath();
+  ctx.arc(864, 198, 23, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
-  ctx.fillStyle = "#1f2723";
-  ctx.font = "850 70px system-ui, sans-serif";
-  wrapCanvasText(ctx, `Since the breakup with ${name}`, 174, 392, 720, 82);
-  ctx.font = "950 176px system-ui, sans-serif";
-  ctx.fillText(`Day ${apartDays}`, 166, 632);
+  // Streak headline & day count
+  ctx.fillStyle = "#c9e0de";
+  ctx.font = "600 54px system-ui, -apple-system, sans-serif";
+  wrapCanvasText(ctx, cardHeadline, 174, 378, 720, 68);
 
-  ctx.fillStyle = "#3f5f50";
-  ctx.font = "800 48px system-ui, sans-serif";
-  wrapCanvasText(ctx, text, 174, 812, 720, 66);
+  ctx.fillStyle = "#f4faf9";
+  ctx.font = "800 184px system-ui, -apple-system, sans-serif";
+  ctx.fillText(`Day ${noContactDays}`, 166, 616);
 
-  ctx.fillStyle = "#6b746f";
-  ctx.font = "650 28px system-ui, sans-serif";
-  ctx.fillText("Private no contact tracker", 174, 1126);
-  ctx.fillText(new Intl.DateTimeFormat("en-US").format(new Date()), 174, 1174);
+  // Divider
+  ctx.strokeStyle = "rgba(155, 218, 206, 0.26)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(174, 694);
+  ctx.lineTo(906, 694);
+  ctx.stroke();
+
+  // Reflection quote
+  ctx.fillStyle = "#e1f1ef";
+  ctx.font = "600 46px system-ui, -apple-system, sans-serif";
+  wrapCanvasText(ctx, text, 174, 792, 730, 66);
+
+  // Footer metadata
+  ctx.fillStyle = "#8eb3b5";
+  ctx.font = "600 26px system-ui, -apple-system, sans-serif";
+  ctx.fillText("Private no contact tracker · thenocontacttracker.com", 174, 1126);
+  ctx.fillText(
+    `Protected since ${formatDate(counterStartDate)} · ${new Intl.DateTimeFormat("en-US").format(new Date())}`,
+    174,
+    1174
+  );
 }
 
 function roundRect(ctx, x, y, width, height, radius) {
@@ -285,8 +330,20 @@ $("#setupForm").addEventListener("submit", (event) => {
     setupError.textContent = "Please choose the date of your last contact.";
     return;
   }
-  if (![startDate, breakupDate, lastContactDate].every(isValidISODate)) {
+  if (![startDate, breakupDate, lastContactDate].every((value) => isValidISODate(value, { allowEmpty: true }))) {
     setupError.textContent = "Use a valid date like 2023-05-01 or 20230501.";
+    return;
+  }
+  if (calendarDaysBetween(lastContactDate) < 0) {
+    setupError.textContent = "Your last contact date cannot be in the future.";
+    return;
+  }
+  if (breakupDate && calendarDaysBetween(breakupDate) < 0) {
+    setupError.textContent = "Your breakup date cannot be in the future.";
+    return;
+  }
+  if (startDate && calendarDaysBetween(startDate) < 0) {
+    setupError.textContent = "Your relationship start date cannot be in the future.";
     return;
   }
 
@@ -306,9 +363,10 @@ $("#setupForm").addEventListener("submit", (event) => {
 $("#checkinForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = new FormData(event.currentTarget);
-  const existingIndex = state.checkins.findIndex((item) => item.date === todayISO());
+  const today = todayISO();
+  const existingIndex = state.checkins.findIndex((item) => item.date === today);
   const item = {
-    date: todayISO(),
+    date: today,
     missLevel: Number(form.get("missLevel")),
     urge: form.get("urge") === "on",
     note: form.get("note").trim()
@@ -336,17 +394,16 @@ $("#letterForm").addEventListener("submit", (event) => {
   const form = new FormData(event.currentTarget);
   const text = form.get("letter").trim();
   if (!text) return;
-  const openAt = new Date();
-  openAt.setDate(openAt.getDate() + 30);
+  const today = todayISO();
   state.letters.push({
-    date: todayISO(),
+    date: today,
     text,
-    openAt: submitter.dataset.mode === "later" ? openAt.toISOString().slice(0, 10) : ""
+    openAt: submitter?.dataset?.mode === "later" ? addDaysISO(today, 30) : ""
   });
   event.currentTarget.reset();
   saveState();
   window.trackEvent?.("unsent_letter_saved", {
-    mode: submitter.dataset.mode
+    mode: submitter?.dataset?.mode
   });
   render();
 });
@@ -387,9 +444,9 @@ function openTrackerTab(tabName) {
 $("#checkinShortcut").addEventListener("click", () => openTrackerTab("today"));
 $("#progressShortcut").addEventListener("click", () => openTrackerTab("timeline"));
 
-$("#shareText").addEventListener("input", drawShareCard);
 $("#shareText").addEventListener("input", () => {
   shareTextDirty = true;
+  drawShareCard();
 });
 $("#hideName").addEventListener("change", drawShareCard);
 
@@ -419,13 +476,21 @@ $("#resetBtn").addEventListener("click", () => {
   if (!confirmed) return;
   state = { ...defaultState };
   saveState();
+  clearSavedCalculatorDate();
   render();
 });
 
 const prefilledLastContactDate = normalizeDateInput(new URLSearchParams(location.search).get("lastContactDate") || "");
-if (!state.profile && isValidISODate(prefilledLastContactDate) && prefilledLastContactDate) {
-  $("#setupForm [name=lastContactDate]").value = prefilledLastContactDate;
-  window.trackEvent?.("tracker_setup_date_prefilled");
+if (!state.profile) {
+  if (isValidISODate(prefilledLastContactDate)) {
+    $("#setupForm [name=lastContactDate]").value = prefilledLastContactDate;
+    window.trackEvent?.("tracker_setup_date_prefilled");
+  } else {
+    const savedCalculatorDate = readSavedLastContactDate();
+    if (savedCalculatorDate) {
+      $("#setupForm [name=lastContactDate]").value = savedCalculatorDate;
+    }
+  }
 }
 
 render();

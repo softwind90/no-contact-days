@@ -12,6 +12,9 @@
     <meta property="og:image" content="https://www.thenocontacttracker.com/assets/og-default.png" />
     <meta property="og:image:alt" content="No Contact Days, a private no contact tracker" />
     <link rel="canonical" href="https://www.thenocontacttracker.com/no-contact-tracker/" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="../styles.css" />
     <script type="application/ld+json">
       {
@@ -279,36 +282,50 @@
 
     <script src="../analytics.js"></script>
     <script src="../share-tool.js"></script>
+    <script src="../date-utils.js"></script>
     <script>
-      function normalizeDateInput(value) {
-        const trimmed = String(value || "").trim();
-        if (/^\d{8}$/.test(trimmed)) {
-          return `${trimmed.slice(0, 4)}-${trimmed.slice(4, 6)}-${trimmed.slice(6)}`;
-        }
-        return trimmed;
-      }
+      const {
+        normalizeDateInput,
+        isValidISODate,
+        calendarDaysBetween,
+        readSavedLastContactDate,
+        syncLastContactDate
+      } = window.NoContactDateUtils;
 
-      function isValidISODate(value) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-        const [year, month, day] = value.split("-").map(Number);
-        const date = new Date(year, month - 1, day);
-        return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-      }
-
-      document.querySelector("#streakButton").addEventListener("click", () => {
-        const value = normalizeDateInput(document.querySelector("#lastContactDate").value);
+      function updateStreakPreview(track = true) {
+        const input = document.querySelector("#lastContactDate");
+        const value = normalizeDateInput(input.value);
+        const result = document.querySelector("#streakResult");
+        const startWithDate = document.querySelector("#startWithDate");
         if (!isValidISODate(value)) {
-          document.querySelector("#streakResult").textContent = "Use a valid date like 2023-05-01 or 20230501.";
+          result.textContent = "Use a valid date like 2023-05-01 or 20230501.";
+          startWithDate.classList.add("hidden");
           return;
         }
-        const start = new Date(`${value}T00:00:00`);
-        const days = Math.max(0, Math.floor((new Date() - start) / 86400000));
-        document.querySelector("#streakResult").textContent = `You are ${days} days no contact.`;
-        const startWithDate = document.querySelector("#startWithDate");
+        const days = calendarDaysBetween(value);
+        if (days < 0) {
+          result.textContent = "The last contact date cannot be in the future.";
+          startWithDate.classList.add("hidden");
+          return;
+        }
+        input.value = value;
+        syncLastContactDate(value);
+        result.textContent = `You are ${days} ${days === 1 ? "day" : "days"} no contact.`;
         startWithDate.href = `../?lastContactDate=${encodeURIComponent(value)}#top`;
         startWithDate.classList.remove("hidden");
-        window.trackEvent?.("mini_no_contact_calculated");
+        if (track) window.trackEvent?.("mini_no_contact_calculated");
+      }
+
+      document.querySelector("#streakButton").addEventListener("click", () => updateStreakPreview(true));
+      document.querySelector("#lastContactDate").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") updateStreakPreview(true);
       });
+
+      const savedDate = readSavedLastContactDate();
+      if (savedDate) {
+        document.querySelector("#lastContactDate").value = savedDate;
+        updateStreakPreview(false);
+      }
     </script>
   </body>
 </html>

@@ -12,6 +12,9 @@
     <meta property="og:image" content="https://www.thenocontacttracker.com/assets/og-default.png" />
     <meta property="og:image:alt" content="No Contact Days, a private no contact tracker" />
     <link rel="canonical" href="https://www.thenocontacttracker.com/breakup-days-calculator/" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="../styles.css" />
     <script type="application/ld+json">
       {
@@ -109,13 +112,31 @@
     </footer>
 
     <script src="../analytics.js"></script>
+    <script src="../date-utils.js"></script>
     <script>
-      document.querySelector("#breakupButton").addEventListener("click", () => {
-        const value = document.querySelector("#breakupDate").value;
-        const start = new Date(`${value}T00:00:00`);
-        const days = Math.max(0, Math.floor((new Date() - start) / 86400000));
-        document.querySelector("#breakupResult").textContent = Number.isFinite(days) ? `It has been ${days} days since your breakup.` : "Use YYYY-MM-DD.";
+      const { normalizeDateInput, isValidISODate, calendarDaysBetween } = window.NoContactDateUtils;
+
+      function calculateBreakupDays() {
+        const input = document.querySelector("#breakupDate");
+        const value = normalizeDateInput(input.value);
+        const result = document.querySelector("#breakupResult");
+        if (!isValidISODate(value)) {
+          result.textContent = "Use a valid date like 2026-05-01 or 20260501.";
+          return;
+        }
+        const days = calendarDaysBetween(value);
+        if (days < 0) {
+          result.textContent = "The breakup date cannot be in the future.";
+          return;
+        }
+        input.value = value;
+        result.textContent = `It has been ${days} ${days === 1 ? "day" : "days"} since your breakup.`;
         window.trackEvent?.("mini_breakup_days_calculated");
+      }
+
+      document.querySelector("#breakupButton").addEventListener("click", calculateBreakupDays);
+      document.querySelector("#breakupDate").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") calculateBreakupDays();
       });
     </script>
   </body>
