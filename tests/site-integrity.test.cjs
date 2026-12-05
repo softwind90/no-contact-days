@@ -20,7 +20,7 @@ test("milestone card renderer sanitizes day counts and draws both themes cleanly
   assert.equal(card.sanitizeDayCount("abc"), 0);
   assert.equal(card.sanitizeDayCount("99999"), 9999);
 
-  for (const theme of ["moonlit", "dawn"]) {
+  for (const theme of ["moonlit", "aurora", "dawn"]) {
     const drawnText = [];
     const mockCtx = {
       clearRect() {},
@@ -35,7 +35,9 @@ test("milestone card renderer sanitizes day counts and draws both themes cleanly
       moveTo() {},
       lineTo() {},
       arcTo() {},
+      quadraticCurveTo() {},
       arc() {},
+      clip() {},
       closePath() {},
       fill() {},
       stroke() {},

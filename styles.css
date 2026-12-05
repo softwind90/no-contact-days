@@ -3351,3 +3351,21 @@ body:not(.home-page) .article-body input[type="checkbox"] {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Dark glass preview stage for Milestone Card on homepage */
+.home-page .share-preview {
+  background: rgba(7, 23, 35, 0.72);
+  border: 1px solid rgba(186, 232, 226, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.home-page .share-preview-top {
+  color: rgba(199, 225, 222, 0.78);
+}
+
+.home-page #copyToolLinkResult {
+  color: #cfe6e3;
+  background: rgba(155, 218, 206, 0.1);
+  border-left-color: #87cfc3;
+}
