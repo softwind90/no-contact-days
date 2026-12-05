@@ -7,16 +7,22 @@ const {
   daysBetween,
   addDaysISO,
   formatShortDate: formatDate,
+  formatElapsedSince,
+  bindDateQuickPicks,
   readSavedLastContactDate,
   syncLastContactDate,
   clearSavedCalculatorDate
 } = window.NoContactDateUtils;
 
+const { drawMilestoneCard } = window.NoContactMilestoneCard;
+
 const defaultState = {
   profile: null,
   checkins: [],
   letters: [],
-  vault: []
+  vault: [],
+  resets: [],
+  bestStreak: 0
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -24,10 +30,24 @@ const $$ = (selector) => document.querySelectorAll(selector);
 
 let state = loadState();
 let shareTextDirty = false;
+let liveTimerInterval = null;
+
+const nowInit = new Date();
+let calendarViewYear = nowInit.getFullYear();
+let calendarViewMonth = nowInit.getMonth();
 
 function loadState() {
   try {
-    return { ...defaultState, ...JSON.parse(localStorage.getItem(storeKey)) };
+    const parsed = JSON.parse(localStorage.getItem(storeKey));
+    if (!parsed || typeof parsed !== "object") return { ...defaultState };
+    return {
+      profile: parsed.profile || null,
+      checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
+      letters: Array.isArray(parsed.letters) ? parsed.letters : [],
+      vault: Array.isArray(parsed.vault) ? parsed.vault : [],
+      resets: Array.isArray(parsed.resets) ? parsed.resets : [],
+      bestStreak: Number.isFinite(Number(parsed.bestStreak)) ? Math.max(0, Number(parsed.bestStreak)) : 0
+    };
   } catch {
     return { ...defaultState };
   }
@@ -58,11 +78,29 @@ function getCounterStartDate(profile = state.profile) {
   return profile?.lastContactDate || profile?.breakupDate || "";
 }
 
+function updateLiveTimer() {
+  const el = $("#liveTimer");
+  if (!el || !state.profile) return;
+  const counterStartDate = getCounterStartDate();
+  el.textContent = `${formatElapsedSince(counterStartDate)} since last contact`;
+}
+
+function startLiveTimer() {
+  if (liveTimerInterval) clearInterval(liveTimerInterval);
+  if (!state.profile) return;
+  updateLiveTimer();
+  liveTimerInterval = setInterval(updateLiveTimer, 1000);
+}
+
 function render() {
   if (!state.profile) {
     $("#setupPanel").classList.remove("hidden");
     $("#dashboard").classList.add("hidden");
     document.body.classList.remove("has-tracker");
+    if (liveTimerInterval) {
+      clearInterval(liveTimerInterval);
+      liveTimerInterval = null;
+    }
     return;
   }
 
@@ -77,6 +115,7 @@ function render() {
   const togetherDays = startDate && breakupDate ? daysBetween(startDate, breakupDate) : 0;
   const milestoneDays = [7, 14, 30, 60, 90, 100, 180, 365];
   const upcomingMilestone = milestoneDays.find((day) => day > noContactDays);
+  const bestStreak = Math.max(noContactDays, state.bestStreak || 0);
 
   $("#noContactHeadline").textContent = noContactDays;
   $("#heroNoContactDays").textContent = noContactDays;
@@ -86,11 +125,24 @@ function render() {
   $("#togetherDays").textContent = togetherDays ? `${togetherDays} days` : "Not set";
   $("#checkinCount").textContent = state.checkins.length;
   $("#vaultCount").textContent = state.vault.length;
-  $("#heroMessage").textContent = state.profile.vow || "You do not have to feel healed today. You only have to stay close to yourself.";
+  $("#heroMessage").textContent =
+    state.profile.vow || "You do not have to feel healed today. You only have to stay close to yourself.";
   $("#nextMilestone").textContent = upcomingMilestone
     ? `${upcomingMilestone - noContactDays} ${upcomingMilestone - noContactDays === 1 ? "day" : "days"} to your Day ${upcomingMilestone} milestone`
     : "Keep protecting the progress you have made.";
 
+  const bestBadge = $("#bestStreakBadge");
+  if (bestBadge) {
+    if (bestStreak > noContactDays && bestStreak > 0) {
+      bestBadge.textContent = `Longest streak: ${bestStreak} ${bestStreak === 1 ? "day" : "days"}`;
+      bestBadge.classList.remove("hidden");
+    } else {
+      bestBadge.classList.add("hidden");
+    }
+  }
+
+  startLiveTimer();
+  renderCalendar();
   renderLetters();
   renderVault();
   renderTimeline();
@@ -98,17 +150,126 @@ function render() {
   drawShareCard();
 }
 
+function renderCalendar() {
+  const grid = $("#calendarGrid");
+  const monthLabel = $("#calendarMonthLabel");
+  if (!grid || !monthLabel || !state.profile) return;
+
+  const counterStartDate = getCounterStartDate();
+  const today = todayISO();
+  const checkinsByDate = new Map(state.checkins.map((item) => [item.date, item]));
+  const resetsByDate = new Set((state.resets || []).map((item) => item.newStart));
+
+  const firstDay = new Date(calendarViewYear, calendarViewMonth, 1);
+  const startWeekday = firstDay.getDay();
+  const daysInMonth = new Date(calendarViewYear, calendarViewMonth + 1, 0).getDate();
+
+  monthLabel.textContent = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric"
+  }).format(firstDay);
+
+  const cells = [];
+  for (let i = 0; i < startWeekday; i += 1) {
+    cells.push('<span class="cal-empty" aria-hidden="true"></span>');
+  }
+
+  for (let dayNum = 1; dayNum <= daysInMonth; dayNum += 1) {
+    const iso = `${calendarViewYear}-${String(calendarViewMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+    const checkin = checkinsByDate.get(iso);
+    const isToday = iso === today;
+    const isStart = iso === counterStartDate;
+    const isStreak =
+      isValidISODate(counterStartDate) &&
+      calendarDaysBetween(counterStartDate, iso) >= 0 &&
+      calendarDaysBetween(iso, today) >= 0;
+
+    const classes = ["cal-day"];
+    if (isStreak) classes.push("is-streak");
+    if (isStart) classes.push("is-start");
+    if (isToday) classes.push("is-today");
+    if (checkin) classes.push(checkin.urge ? "has-urge" : "has-checkin");
+    if (resetsByDate.has(iso)) classes.push("is-reset");
+
+    const dot = checkin
+      ? `<span class="cal-dot ${checkin.urge ? "dot-urge" : "dot-checkin"}" aria-hidden="true"></span>`
+      : "";
+
+    cells.push(
+      `<button type="button" class="${classes.join(" ")}" data-cal-date="${iso}" aria-label="${formatDate(iso)}${isStreak ? ", no contact day" : ""}${checkin ? ", check-in saved" : ""}"><span>${dayNum}</span>${dot}</button>`
+    );
+  }
+
+  grid.innerHTML = cells.join("");
+}
+
+function showCalendarDayDetail(iso) {
+  const detail = $("#calendarDayDetail");
+  if (!detail || !state.profile) return;
+  const counterStartDate = getCounterStartDate();
+  const today = todayISO();
+  const checkin = state.checkins.find((item) => item.date === iso);
+  const reset = (state.resets || []).find((item) => item.newStart === iso);
+
+  const parts = [formatDate(iso)];
+  const streakOffset = calendarDaysBetween(counterStartDate, iso);
+  const isFuture = calendarDaysBetween(iso, today) < 0;
+
+  if (isFuture) {
+    parts.push("Upcoming day");
+  } else if (iso === counterStartDate) {
+    parts.push("Streak start date (Day 0)");
+  } else if (streakOffset > 0) {
+    parts.push(`No Contact Day ${streakOffset}`);
+  }
+
+  if (reset) {
+    parts.push(reset.trigger ? `Clean reset (trigger: ${reset.trigger})` : "Clean reset");
+  }
+
+  if (checkin) {
+    const urgeText = checkin.urge ? "Urge resisted" : "Calm check-in";
+    parts.push(`${urgeText} · Missing ${checkin.missLevel}/10`);
+    if (checkin.note) parts.push(`“${checkin.note}”`);
+  } else if (!isFuture && streakOffset >= 0) {
+    parts.push("No check-in logged");
+  }
+
+  detail.textContent = parts.join(" · ");
+}
+
 function renderLetters() {
+  const today = todayISO();
   $("#lettersList").innerHTML = state.letters.length
     ? state.letters
-        .slice()
+        .map((item, originalIndex) => ({ item, originalIndex }))
         .reverse()
-        .map((item) => `
-          <article class="list-item">
-            <span>${formatDate(item.date)} · ${item.openAt ? `Open on ${formatDate(item.openAt)}` : "Sealed"}</span>
-            <p>${escapeHTML(item.text)}</p>
-          </article>
-        `)
+        .map(({ item, originalIndex }) => {
+          const daysLeft = item.openAt ? calendarDaysBetween(today, item.openAt) : 0;
+          const isLocked = Boolean(item.openAt && daysLeft > 0 && !item.unlockedEarly);
+          const statusLabel = item.openAt
+            ? isLocked
+              ? `Sealed until ${formatDate(item.openAt)} · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
+              : item.unlockedEarly
+                ? `Opened early (scheduled ${formatDate(item.openAt)})`
+                : `Unlocked on ${formatDate(item.openAt)}`
+            : "Sealed";
+
+          const bodyHtml = isLocked
+            ? `<p class="sealed-letter-note">This letter is resting until ${formatDate(item.openAt)} so you can read it with more distance.</p>
+               <button class="text-action-btn" type="button" data-unlock-letter="${originalIndex}">Open early</button>`
+            : `<p>${escapeHTML(item.text)}</p>`;
+
+          return `
+            <article class="list-item">
+              <div class="list-item-head">
+                <span>${formatDate(item.date)} · ${statusLabel}</span>
+                <button class="item-delete-btn" type="button" data-delete-letter="${originalIndex}" aria-label="Delete unsent letter">Delete</button>
+              </div>
+              ${bodyHtml}
+            </article>
+          `;
+        })
         .join("")
     : `<article class="list-item"><p>No unsent letters yet.</p></article>`;
 }
@@ -116,15 +277,20 @@ function renderLetters() {
 function renderVault() {
   $("#vaultList").innerHTML = state.vault.length
     ? state.vault
-        .slice()
+        .map((item, originalIndex) => ({ item, originalIndex }))
         .reverse()
-        .map((item) => `
+        .map(
+          ({ item, originalIndex }) => `
           <article class="list-item">
-            <span>${escapeHTML(item.type)} · ${formatDate(item.date)}</span>
+            <div class="list-item-head">
+              <span>${escapeHTML(item.type)} · ${formatDate(item.date)}</span>
+              <button class="item-delete-btn" type="button" data-delete-vault="${originalIndex}" aria-label="Delete memory">Delete</button>
+            </div>
             <p><strong>${escapeHTML(item.title)}</strong></p>
             <p>${escapeHTML(item.content || "Sealed.")}</p>
           </article>
-        `)
+        `
+        )
         .join("")
     : `<article class="list-item"><p>You can seal a song, a place, a sentence, or a promise here.</p></article>`;
 }
@@ -157,20 +323,36 @@ function renderTimeline() {
     return {
       sortDay: Number.isFinite(rawDay) ? rawDay : -99999,
       heading: `${formatDate(item.date)} · Missing level ${item.missLevel}/10 · ${daySuffix}`,
-      text: item.note || (item.urge ? "You felt the urge to contact them, and you came here first." : "You completed a quiet check-in today."),
+      text:
+        item.note ||
+        (item.urge
+          ? "You felt the urge to contact them, and you came here first."
+          : "You completed a quiet check-in today."),
       kind: "checkin"
     };
   });
 
-  const nodes = [...milestones, ...checkins].sort((a, b) => b.sortDay - a.sortDay);
+  const resetNodes = (state.resets || []).map((item) => {
+    const rawDay = calendarDaysBetween(counterStartDate, item.newStart);
+    return {
+      sortDay: Number.isFinite(rawDay) ? rawDay : -99998,
+      heading: `${formatDate(item.newStart)} · Clean streak reset (previous: ${item.previousDays} ${item.previousDays === 1 ? "day" : "days"})`,
+      text: item.trigger ? `Trigger noted: ${item.trigger}` : "Restarted cleanly without deleting your recovery history.",
+      kind: "reset"
+    };
+  });
+
+  const nodes = [...milestones, ...checkins, ...resetNodes].sort((a, b) => b.sortDay - a.sortDay);
   $("#timelineList").innerHTML = nodes.length
     ? nodes
-        .map((item) => `
+        .map(
+          (item) => `
           <div class="timeline-node">
             <strong>${escapeHTML(item.heading)}</strong>
             <p>${escapeHTML(item.text)}</p>
           </div>
-        `)
+        `
+        )
         .join("")
     : `<div class="timeline-node"><strong>Day 0</strong><p>Your recovery milestones will appear here as your no-contact streak grows.</p></div>`;
 }
@@ -182,138 +364,23 @@ function updateShareText(force = false) {
   shareText.value = latest?.note || "I did not text them today. I came back to myself instead.";
 }
 
-function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-  const words = String(text).split(/(\s+)/);
-  let line = "";
-  words.forEach((word, index) => {
-    const testLine = line + word;
-    if (ctx.measureText(testLine.trim()).width > maxWidth && line.trim()) {
-      ctx.fillText(line, x, y);
-      line = word.trimStart();
-      y += lineHeight;
-    } else {
-      line = testLine;
-    }
-    if (index === words.length - 1 && line.trim()) ctx.fillText(line.trimEnd(), x, y);
-  });
-}
-
 function drawShareCard() {
   if (!state.profile) return;
   const canvas = $("#shareCanvas");
-  const ctx = canvas.getContext("2d");
   const counterStartDate = getCounterStartDate();
   const noContactDays = daysBetween(counterStartDate);
   const personName = (state.profile.personName || "").trim();
   const showName = !$("#hideName").checked && Boolean(personName);
-  const cardHeadline = showName ? `No contact with ${personName}` : "No contact streak";
-  const text = $("#shareText").value.trim() || "I did not text them today. I came back to myself instead.";
+  const theme = $("#shareTheme")?.value || "moonlit";
 
-  const width = canvas.width;
-  const height = canvas.height;
-
-  ctx.clearRect(0, 0, width, height);
-
-  // Moonlit Mist background gradient
-  const bg = ctx.createLinearGradient(0, 0, width * 0.4, height);
-  bg.addColorStop(0, "#071724");
-  bg.addColorStop(0.52, "#0f293c");
-  bg.addColorStop(1, "#183c4f");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
-
-  // Top-right moonlight glow
-  const topGlow = ctx.createRadialGradient(840, 190, 30, 840, 190, 480);
-  topGlow.addColorStop(0, "rgba(155, 218, 206, 0.28)");
-  topGlow.addColorStop(0.55, "rgba(116, 179, 173, 0.1)");
-  topGlow.addColorStop(1, "rgba(155, 218, 206, 0)");
-  ctx.fillStyle = topGlow;
-  ctx.fillRect(0, 0, width, height);
-
-  // Lower mist glow
-  const lowerGlow = ctx.createRadialGradient(220, 1140, 20, 220, 1140, 520);
-  lowerGlow.addColorStop(0, "rgba(128, 196, 186, 0.16)");
-  lowerGlow.addColorStop(1, "rgba(128, 196, 186, 0)");
-  ctx.fillStyle = lowerGlow;
-  ctx.fillRect(0, 0, width, height);
-
-  // Translucent dark glass frame
-  ctx.fillStyle = "rgba(10, 29, 43, 0.72)";
-  roundRect(ctx, 88, 88, 904, 1174, 38);
-  ctx.fill();
-
-  ctx.strokeStyle = "rgba(224, 244, 241, 0.28)";
-  ctx.lineWidth = 2.5;
-  roundRect(ctx, 88, 88, 904, 1174, 38);
-  ctx.stroke();
-
-  ctx.strokeStyle = "rgba(155, 218, 206, 0.16)";
-  ctx.lineWidth = 1.5;
-  roundRect(ctx, 124, 124, 832, 1102, 26);
-  ctx.stroke();
-
-  // Brand eyebrow
-  ctx.fillStyle = "#9bdace";
-  ctx.font = "700 30px system-ui, -apple-system, sans-serif";
-  ctx.fillText("NO CONTACT DAYS", 174, 218);
-
-  // Moon emblem
-  ctx.save();
-  ctx.fillStyle = "rgba(155, 218, 206, 0.14)";
-  ctx.beginPath();
-  ctx.arc(854, 206, 48, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#e8f6f4";
-  ctx.beginPath();
-  ctx.arc(852, 206, 28, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#0e283b";
-  ctx.beginPath();
-  ctx.arc(864, 198, 23, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Streak headline & day count
-  ctx.fillStyle = "#c9e0de";
-  ctx.font = "600 54px system-ui, -apple-system, sans-serif";
-  wrapCanvasText(ctx, cardHeadline, 174, 378, 720, 68);
-
-  ctx.fillStyle = "#f4faf9";
-  ctx.font = "800 184px system-ui, -apple-system, sans-serif";
-  ctx.fillText(`Day ${noContactDays}`, 166, 616);
-
-  // Divider
-  ctx.strokeStyle = "rgba(155, 218, 206, 0.26)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(174, 694);
-  ctx.lineTo(906, 694);
-  ctx.stroke();
-
-  // Reflection quote
-  ctx.fillStyle = "#e1f1ef";
-  ctx.font = "600 46px system-ui, -apple-system, sans-serif";
-  wrapCanvasText(ctx, text, 174, 792, 730, 66);
-
-  // Footer metadata
-  ctx.fillStyle = "#8eb3b5";
-  ctx.font = "600 26px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Private no contact tracker · thenocontacttracker.com", 174, 1126);
-  ctx.fillText(
-    `Protected since ${formatDate(counterStartDate)} · ${new Intl.DateTimeFormat("en-US").format(new Date())}`,
-    174,
-    1174
-  );
-}
-
-function roundRect(ctx, x, y, width, height, radius) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + width, y, x + width, y + height, radius);
-  ctx.arcTo(x + width, y + height, x, y + height, radius);
-  ctx.arcTo(x, y + height, x, y, radius);
-  ctx.arcTo(x, y, x + width, y, radius);
-  ctx.closePath();
+  drawMilestoneCard(canvas, {
+    days: noContactDays,
+    personName,
+    showName,
+    message: $("#shareText").value,
+    theme,
+    footerLine: `Protected since ${formatDate(counterStartDate)} · ${new Intl.DateTimeFormat("en-US").format(new Date())}`
+  });
 }
 
 $("#setupForm").addEventListener("submit", (event) => {
@@ -398,7 +465,8 @@ $("#letterForm").addEventListener("submit", (event) => {
   state.letters.push({
     date: today,
     text,
-    openAt: submitter?.dataset?.mode === "later" ? addDaysISO(today, 30) : ""
+    openAt: submitter?.dataset?.mode === "later" ? addDaysISO(today, 30) : "",
+    unlockedEarly: false
   });
   event.currentTarget.reset();
   saveState();
@@ -406,6 +474,29 @@ $("#letterForm").addEventListener("submit", (event) => {
     mode: submitter?.dataset?.mode
   });
   render();
+});
+
+$("#lettersList").addEventListener("click", (event) => {
+  const unlockBtn = event.target.closest("[data-unlock-letter]");
+  if (unlockBtn) {
+    const idx = Number(unlockBtn.dataset.unlockLetter);
+    if (!Number.isInteger(idx) || !state.letters[idx]) return;
+    if (!confirm("Open this 30-day letter early?")) return;
+    state.letters[idx].unlockedEarly = true;
+    saveState();
+    renderLetters();
+    return;
+  }
+
+  const deleteBtn = event.target.closest("[data-delete-letter]");
+  if (deleteBtn) {
+    const idx = Number(deleteBtn.dataset.deleteLetter);
+    if (!Number.isInteger(idx) || !state.letters[idx]) return;
+    if (!confirm("Delete this unsent letter from this browser?")) return;
+    state.letters.splice(idx, 1);
+    saveState();
+    renderLetters();
+  }
 });
 
 $("#vaultForm").addEventListener("submit", (event) => {
@@ -425,12 +516,174 @@ $("#vaultForm").addEventListener("submit", (event) => {
   render();
 });
 
+$("#vaultList").addEventListener("click", (event) => {
+  const deleteBtn = event.target.closest("[data-delete-vault]");
+  if (!deleteBtn) return;
+  const idx = Number(deleteBtn.dataset.deleteVault);
+  if (!Number.isInteger(idx) || !state.vault[idx]) return;
+  if (!confirm("Delete this memory from your vault?")) return;
+  state.vault.splice(idx, 1);
+  saveState();
+  render();
+});
+
+$("#calendarGrid")?.addEventListener("click", (event) => {
+  const dayBtn = event.target.closest("[data-cal-date]");
+  if (!dayBtn) return;
+  $$("#calendarGrid .cal-day.is-selected").forEach((el) => el.classList.remove("is-selected"));
+  dayBtn.classList.add("is-selected");
+  showCalendarDayDetail(dayBtn.dataset.calDate);
+});
+
+$("#calPrevMonth")?.addEventListener("click", () => {
+  calendarViewMonth -= 1;
+  if (calendarViewMonth < 0) {
+    calendarViewMonth = 11;
+    calendarViewYear -= 1;
+  }
+  renderCalendar();
+});
+
+$("#calNextMonth")?.addEventListener("click", () => {
+  calendarViewMonth += 1;
+  if (calendarViewMonth > 11) {
+    calendarViewMonth = 0;
+    calendarViewYear += 1;
+  }
+  renderCalendar();
+});
+
+$("#calTodayMonth")?.addEventListener("click", () => {
+  const todayDate = new Date();
+  calendarViewYear = todayDate.getFullYear();
+  calendarViewMonth = todayDate.getMonth();
+  renderCalendar();
+  showCalendarDayDetail(todayISO());
+});
+
+// Clean streak reset (keeps history & best streak)
+$("#toggleStreakResetBtn")?.addEventListener("click", () => {
+  const panel = $("#streakResetPanel");
+  if (!panel) return;
+  panel.classList.toggle("hidden");
+  if (!panel.classList.contains("hidden")) {
+    $("#resetStreakDate").value = todayISO();
+    $("#streakResetError").textContent = "";
+  }
+});
+
+$("#cancelStreakResetBtn")?.addEventListener("click", () => {
+  $("#streakResetPanel")?.classList.add("hidden");
+});
+
+$("#streakResetForm")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!state.profile) return;
+  const form = new FormData(event.currentTarget);
+  const newLastContactDate = normalizeDateInput(form.get("newLastContactDate"));
+  const trigger = String(form.get("trigger") || "").trim();
+  const errorEl = $("#streakResetError");
+  errorEl.textContent = "";
+
+  if (!isValidISODate(newLastContactDate)) {
+    errorEl.textContent = "Use a valid date like 2026-07-24 or 20260724.";
+    return;
+  }
+  if (calendarDaysBetween(newLastContactDate) < 0) {
+    errorEl.textContent = "The reset date cannot be in the future.";
+    return;
+  }
+
+  const previousStart = getCounterStartDate();
+  const previousDays = daysBetween(previousStart);
+  state.bestStreak = Math.max(state.bestStreak || 0, previousDays);
+  state.resets = Array.isArray(state.resets) ? state.resets : [];
+  state.resets.push({
+    date: todayISO(),
+    previousStart,
+    previousDays,
+    newStart: newLastContactDate,
+    trigger
+  });
+  state.profile.lastContactDate = newLastContactDate;
+  saveState();
+  event.currentTarget.reset();
+  $("#streakResetPanel").classList.add("hidden");
+  window.trackEvent?.("streak_reset_saved");
+  render();
+});
+
+// Local JSON export & import backup
+$("#exportBackupBtn")?.addEventListener("click", () => {
+  const payload = {
+    version: 1,
+    exportedAt: todayISO(),
+    data: state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.download = `no-contact-days-backup-${todayISO()}.json`;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const status = $("#backupStatus");
+  if (status) {
+    status.textContent = `Backup exported (${todayISO()}). Keep this file private.`;
+    status.classList.remove("hidden");
+  }
+  window.trackEvent?.("backup_exported");
+});
+
+$("#importBackupInput")?.addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  const status = $("#backupStatus");
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const candidate = parsed?.data && typeof parsed.data === "object" ? parsed.data : parsed;
+    if (!candidate || typeof candidate !== "object" || !candidate.profile || !isValidISODate(normalizeDateInput(candidate.profile.lastContactDate || candidate.profile.breakupDate || ""))) {
+      throw new Error("Invalid backup file");
+    }
+    if (!confirm("Import this backup? It will replace the tracker currently saved in this browser.")) return;
+    state = {
+      profile: {
+        personName: String(candidate.profile.personName || "").slice(0, 24),
+        startDate: isValidISODate(normalizeDateInput(candidate.profile.startDate || "")) ? normalizeDateInput(candidate.profile.startDate) : "",
+        breakupDate: isValidISODate(normalizeDateInput(candidate.profile.breakupDate || "")) ? normalizeDateInput(candidate.profile.breakupDate) : normalizeDateInput(candidate.profile.lastContactDate),
+        lastContactDate: normalizeDateInput(candidate.profile.lastContactDate || candidate.profile.breakupDate),
+        vow: String(candidate.profile.vow || "").slice(0, 120)
+      },
+      checkins: Array.isArray(candidate.checkins) ? candidate.checkins : [],
+      letters: Array.isArray(candidate.letters) ? candidate.letters : [],
+      vault: Array.isArray(candidate.vault) ? candidate.vault : [],
+      resets: Array.isArray(candidate.resets) ? candidate.resets : [],
+      bestStreak: Number.isFinite(Number(candidate.bestStreak)) ? Math.max(0, Number(candidate.bestStreak)) : 0
+    };
+    saveState();
+    render();
+    if (status) {
+      status.textContent = "Backup restored into this browser.";
+      status.classList.remove("hidden");
+    }
+  } catch {
+    if (status) {
+      status.textContent = "Could not import that file. Choose a JSON backup exported from No Contact Days.";
+      status.classList.remove("hidden");
+    }
+  }
+});
+
 $$(".tab").forEach((button) => {
   button.addEventListener("click", () => {
     $$(".tab").forEach((tab) => tab.classList.toggle("active", tab === button));
     $$(".tab-panel").forEach((panel) => panel.classList.add("hidden"));
     $(`#${button.dataset.tab}Panel`).classList.remove("hidden");
     if (button.dataset.tab === "share") drawShareCard();
+    if (button.dataset.tab === "calendar") renderCalendar();
   });
 });
 
@@ -442,13 +695,14 @@ function openTrackerTab(tabName) {
 }
 
 $("#checkinShortcut").addEventListener("click", () => openTrackerTab("today"));
-$("#progressShortcut").addEventListener("click", () => openTrackerTab("timeline"));
+$("#progressShortcut").addEventListener("click", () => openTrackerTab("calendar"));
 
 $("#shareText").addEventListener("input", () => {
   shareTextDirty = true;
   drawShareCard();
 });
 $("#hideName").addEventListener("change", drawShareCard);
+$("#shareTheme")?.addEventListener("change", drawShareCard);
 
 $("#downloadCard").addEventListener("click", () => {
   drawShareCard();
@@ -472,13 +726,15 @@ $("#copyToolLink").addEventListener("click", async () => {
 });
 
 $("#resetBtn").addEventListener("click", () => {
-  const confirmed = confirm("Start over? This will clear the tracker stored in this browser.");
+  const confirmed = confirm("Start over? This will clear all tracker data stored in this browser.");
   if (!confirmed) return;
   state = { ...defaultState };
   saveState();
   clearSavedCalculatorDate();
   render();
 });
+
+bindDateQuickPicks();
 
 const prefilledLastContactDate = normalizeDateInput(new URLSearchParams(location.search).get("lastContactDate") || "");
 if (!state.profile) {

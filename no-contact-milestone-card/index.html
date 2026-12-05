@@ -11,6 +11,7 @@
     <meta property="og:url" content="https://www.thenocontacttracker.com/no-contact-milestone-card/" />
     <meta property="og:image" content="https://www.thenocontacttracker.com/assets/og-default.png" />
     <meta property="og:image:alt" content="No Contact Days, a private no contact tracker" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://www.thenocontacttracker.com/no-contact-milestone-card/" />
     <link rel="icon" href="../favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
@@ -45,11 +46,11 @@
     <header class="site-header">
       <a class="brand-row" href="../"><span class="brand-mark">N</span><span>No Contact Days</span></a>
       <nav class="site-nav" aria-label="Main navigation">
+        <a href="../tools/">Tools</a>
         <a href="../no-contact-tracker/">Tracker</a>
-        <a href="../breakup-days-calculator/">Calculator</a>
+        <a href="../no-contact-calculator/">Calculator</a>
         <a href="../want-to-text-your-ex/">Texting Urge</a>
-        <a href="../no-contact-day-7/">Day 7</a>
-        <a href="../no-contact-day-30/">Day 30</a>
+        <a href="../no-contact-rule-after-breakup/">No Contact Rule</a>
       </nav>
     </header>
 
@@ -80,19 +81,44 @@
           </div>
         </article>
 
-        <aside class="mini-tool" aria-label="Milestone card draft">
-          <p class="eyebrow">Card draft</p>
-          <h2>Write your card line</h2>
-          <label>
-            <span>Milestone day</span>
-            <input id="milestoneDay" type="text" inputmode="numeric" placeholder="30" />
-          </label>
+        <aside class="mini-tool milestone-generator-card" aria-label="Milestone card generator">
+          <p class="eyebrow">PNG Card Generator</p>
+          <h2>Create &amp; download your card</h2>
+          <p>Generated privately on this device (1080 × 1350). Nothing is uploaded.</p>
+          <div class="preset-chips" aria-label="Milestone day presets">
+            <button class="chip-btn" type="button" data-day-preset="7">Day 7</button>
+            <button class="chip-btn" type="button" data-day-preset="14">Day 14</button>
+            <button class="chip-btn" type="button" data-day-preset="30">Day 30</button>
+            <button class="chip-btn" type="button" data-day-preset="60">Day 60</button>
+            <button class="chip-btn" type="button" data-day-preset="100">Day 100</button>
+          </div>
+          <div class="two-col">
+            <label>
+              <span>Milestone day</span>
+              <input id="milestoneDay" type="text" inputmode="numeric" value="30" placeholder="30" />
+            </label>
+            <label>
+              <span>Card theme</span>
+              <select id="milestoneTheme">
+                <option value="moonlit">Moonlit Mist (Dark)</option>
+                <option value="dawn">Dawn Fog (Light)</option>
+              </select>
+            </label>
+          </div>
           <label>
             <span>Card message</span>
-            <textarea id="milestoneLine" maxlength="140" placeholder="I did not text them today. I came back to myself instead."></textarea>
+            <textarea id="milestoneLine" maxlength="110" placeholder="I did not text them today. I came back to myself instead.">I did not text them today. I came back to myself instead.</textarea>
           </label>
-          <button class="primary-btn" id="milestoneButton" type="button">Preview Text</button>
-          <div class="mini-result" id="milestoneResult">Day 30: I did not text them today.</div>
+          <div class="share-preview standalone-card-preview" aria-label="Milestone card preview">
+            <div class="share-preview-top">
+              <span>Live preview</span>
+              <span>1080 × 1350 PNG</span>
+            </div>
+            <canvas id="standaloneCardCanvas" width="1080" height="1350"></canvas>
+          </div>
+          <button class="primary-btn" id="downloadMilestoneCard" type="button">Download PNG Card</button>
+          <button class="secondary-btn" type="button" data-share-tool="milestone-card" data-share-url="https://www.thenocontacttracker.com/no-contact-milestone-card/" data-share-title="Free No Contact Milestone Card Generator">Share card generator</button>
+          <div class="mini-result" data-share-status id="milestoneResult">Ready to save privately as a high-resolution PNG.</div>
         </aside>
       </section>
     </main>
@@ -104,11 +130,12 @@
           <p>No Contact Days is a self-help journaling and tracking tool. It is not therapy, medical advice, or crisis care. If you feel unsafe or in crisis, contact local emergency services or a licensed professional.</p>
         </div>
         <nav class="footer-links" aria-label="Footer links">
+          <a href="../tools/">Tools</a>
           <a href="../no-contact-tracker/">Tracker</a>
+          <a href="../no-contact-calculator/">Calculator</a>
           <a href="../want-to-text-your-ex/">SOS pause</a>
+          <a href="../no-contact-milestone-card/">Milestone card</a>
           <a href="../no-contact-rule-after-breakup/">No contact rule</a>
-          <a href="../unsent-letter-to-ex-examples/">Unsent letters</a>
-        
           <a href="../about/">About</a>
           <a href="../editorial-policy/">Editorial policy</a>
           <a href="../privacy/">Privacy</a>
@@ -117,13 +144,60 @@
     </footer>
 
     <script src="../analytics.js"></script>
+    <script src="../share-tool.js"></script>
+    <script src="../date-utils.js"></script>
+    <script src="../milestone-card.js"></script>
     <script>
-      document.querySelector("#milestoneButton").addEventListener("click", () => {
-        const day = document.querySelector("#milestoneDay").value.trim() || "30";
-        const line = document.querySelector("#milestoneLine").value.trim() || "I did not text them today.";
-        document.querySelector("#milestoneResult").textContent = `Day ${day}: ${line}`;
-        window.trackEvent?.("mini_milestone_card_previewed");
+      const { readSavedLastContactDate, daysBetween, todayISO, formatShortDate } = window.NoContactDateUtils;
+      const { drawMilestoneCard, sanitizeDayCount } = window.NoContactMilestoneCard;
+
+      const dayInput = document.querySelector("#milestoneDay");
+      const themeSelect = document.querySelector("#milestoneTheme");
+      const lineInput = document.querySelector("#milestoneLine");
+      const canvas = document.querySelector("#standaloneCardCanvas");
+      const result = document.querySelector("#milestoneResult");
+
+      const savedDate = readSavedLastContactDate();
+      if (savedDate) {
+        dayInput.value = String(daysBetween(savedDate));
+      }
+
+      function renderStandaloneCard() {
+        const days = sanitizeDayCount(dayInput.value);
+        const footerLine = savedDate
+          ? `Protected since ${formatShortDate(savedDate)} · ${new Intl.DateTimeFormat("en-US").format(new Date())}`
+          : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date());
+        drawMilestoneCard(canvas, {
+          days,
+          message: lineInput.value,
+          theme: themeSelect.value,
+          footerLine
+        });
+      }
+
+      document.querySelectorAll("[data-day-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dayInput.value = btn.dataset.dayPreset;
+          renderStandaloneCard();
+        });
       });
+
+      dayInput.addEventListener("input", renderStandaloneCard);
+      themeSelect.addEventListener("change", renderStandaloneCard);
+      lineInput.addEventListener("input", renderStandaloneCard);
+
+      document.querySelector("#downloadMilestoneCard").addEventListener("click", () => {
+        renderStandaloneCard();
+        const days = sanitizeDayCount(dayInput.value);
+        const link = document.createElement("a");
+        link.download = `no-contact-day-${days}-${todayISO()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        result.textContent = `Downloaded Day ${days} card (${todayISO()}).`;
+        window.trackEvent?.("milestone_card_downloaded");
+      });
+
+      renderStandaloneCard();
     </script>
   </body>
 </html>

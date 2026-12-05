@@ -97,6 +97,7 @@
             <span>Last contact date</span>
             <input
               name="lastContactDate"
+              id="setupLastContactDate"
               type="text"
               inputmode="numeric"
               pattern="(\d{4}-\d{2}-\d{2}|\d{8})"
@@ -105,6 +106,14 @@
               required
             />
           </label>
+          <div class="date-quick-picks" aria-label="Quick date shortcuts">
+            <button class="chip-btn" type="button" data-quick-date="today" data-target="#setupLastContactDate">Today</button>
+            <button class="chip-btn" type="button" data-quick-date="yesterday" data-target="#setupLastContactDate">Yesterday</button>
+            <label class="chip-btn date-picker-chip">
+              <span>Pick date</span>
+              <input type="date" class="native-date-proxy" data-proxy-target="#setupLastContactDate" aria-label="Pick last contact date from calendar" />
+            </label>
+          </div>
           <details class="optional-setup">
             <summary>Add optional details</summary>
             <div class="optional-setup-fields">
@@ -155,13 +164,49 @@
             <h1>No Contact Day <span id="noContactHeadline"></span></h1>
             <p class="dashboard-subtitle">A boundary protected since <span id="lastContactDisplay"></span><span id="personContext"></span>.</p>
           </div>
-          <button class="ghost-btn" id="resetBtn" type="button">Start over</button>
+          <div class="topbar-actions">
+            <button class="secondary-btn" id="toggleStreakResetBtn" type="button">Reset streak</button>
+            <button class="ghost-btn" id="resetBtn" type="button">Start over</button>
+          </div>
         </header>
+
+        <section class="streak-reset-panel hidden" id="streakResetPanel" aria-label="Reset no contact streak without losing history">
+          <div class="panel-heading">
+            <p class="eyebrow">Clean reset</p>
+            <h2>Restart your streak while keeping your history</h2>
+            <p>Your check-ins, unsent letters, memory vault, and longest streak record stay saved.</p>
+          </div>
+          <form id="streakResetForm" class="stack-form" novalidate>
+            <div class="two-col">
+              <label>
+                <span>New last contact date</span>
+                <input name="newLastContactDate" id="resetStreakDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" required />
+              </label>
+              <label>
+                <span>What triggered contact? (optional)</span>
+                <input name="trigger" type="text" maxlength="120" placeholder="e.g. Late night loneliness, saw their post" />
+              </label>
+            </div>
+            <div class="date-quick-picks" aria-label="Reset date shortcuts">
+              <button class="chip-btn" type="button" data-quick-date="today" data-target="#resetStreakDate">Today</button>
+              <button class="chip-btn" type="button" data-quick-date="yesterday" data-target="#resetStreakDate">Yesterday</button>
+              <label class="chip-btn date-picker-chip">
+                <span>Pick date</span>
+                <input type="date" class="native-date-proxy" data-proxy-target="#resetStreakDate" aria-label="Pick reset date from calendar" />
+              </label>
+            </div>
+            <p class="form-error" id="streakResetError" role="alert"></p>
+            <div class="button-row">
+              <button class="primary-btn" type="submit">Save Clean Reset</button>
+              <button class="secondary-btn" id="cancelStreakResetBtn" type="button">Cancel</button>
+            </div>
+          </form>
+        </section>
 
         <nav class="quick-actions" aria-label="Today's no contact actions">
           <button class="primary-btn" id="checkinShortcut" type="button">Check In Today</button>
           <a class="urge-action" href="./want-to-text-your-ex/" data-event="home_dashboard_texting_urge">I Want to Text My Ex</a>
-          <button class="secondary-btn" id="progressShortcut" type="button">View Progress</button>
+          <button class="secondary-btn" id="progressShortcut" type="button">View Calendar</button>
         </nav>
 
         <section class="hero-grid" id="tracker">
@@ -169,8 +214,12 @@
             <div class="ambient-lines" aria-hidden="true"></div>
             <p class="small-label">Your no contact streak</p>
             <strong>Day <span id="heroNoContactDays"></span></strong>
+            <p class="live-timer" id="liveTimer"></p>
             <p id="heroMessage">You do not have to feel healed today. You only have to stay close to yourself.</p>
-            <span class="next-milestone" id="nextMilestone"></span>
+            <div class="hero-meta-badges">
+              <span class="next-milestone" id="nextMilestone"></span>
+              <span class="best-streak-badge hidden" id="bestStreakBadge"></span>
+            </div>
           </article>
           <div class="stats-grid">
             <article>
@@ -194,6 +243,7 @@
 
         <nav class="tabs" aria-label="Tracker tools">
           <button class="tab active" data-tab="today" type="button">Daily Check-in</button>
+          <button class="tab" data-tab="calendar" type="button">Calendar</button>
           <button class="tab" data-tab="letters" type="button">Unsent Letter</button>
           <button class="tab" data-tab="vault" type="button">Memory Vault</button>
           <button class="tab" data-tab="timeline" type="button">Recovery Timeline</button>
@@ -222,6 +272,30 @@
               <button class="primary-btn" type="submit">Save Today</button>
             </form>
             <div class="soft-result" id="todayResult"></div>
+          </article>
+
+          <article class="panel tab-panel hidden" id="calendarPanel">
+            <div class="panel-heading calendar-panel-head">
+              <div>
+                <p class="eyebrow">No Contact Calendar</p>
+                <h2 id="calendarMonthLabel">Month</h2>
+              </div>
+              <div class="calendar-nav">
+                <button class="secondary-btn" id="calPrevMonth" type="button" aria-label="Previous month">&lsaquo;</button>
+                <button class="secondary-btn" id="calTodayMonth" type="button">Today</button>
+                <button class="secondary-btn" id="calNextMonth" type="button" aria-label="Next month">&rsaquo;</button>
+              </div>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="No contact calendar days"></div>
+            <div class="calendar-legend" aria-label="Calendar legend">
+              <span><i class="legend-swatch swatch-streak"></i>No contact day</span>
+              <span><i class="legend-swatch swatch-checkin"></i>Check-in saved</span>
+              <span><i class="legend-swatch swatch-urge"></i>Urge resisted</span>
+            </div>
+            <div class="soft-result" id="calendarDayDetail">Select any highlighted day to review its streak day or check-in note.</div>
           </article>
 
           <article class="panel tab-panel hidden" id="lettersPanel">
@@ -288,6 +362,13 @@
                   <span>Card message</span>
                   <textarea id="shareText" maxlength="110"></textarea>
                 </label>
+                <label>
+                  <span>Card theme</span>
+                  <select id="shareTheme">
+                    <option value="moonlit">Moonlit Mist (Dark)</option>
+                    <option value="dawn">Dawn Fog (Light)</option>
+                  </select>
+                </label>
                 <label class="checkbox-row">
                   <input id="hideName" type="checkbox" checked />
                   <span>Hide their name</span>
@@ -305,6 +386,21 @@
               </div>
             </div>
           </article>
+        </section>
+
+        <section class="backup-bar" aria-label="Local data backup">
+          <div class="backup-copy">
+            <strong>Local backup</strong>
+            <span>Your entries stay only in this browser. Export a JSON copy before switching devices or clearing storage.</span>
+          </div>
+          <div class="backup-actions">
+            <button class="secondary-btn" id="exportBackupBtn" type="button">Export JSON</button>
+            <label class="secondary-btn backup-import-label">
+              <span>Import JSON</span>
+              <input id="importBackupInput" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+          <p class="mini-result hidden" id="backupStatus" role="status"></p>
         </section>
       </section>
 
@@ -483,7 +579,9 @@
           </p>
         </div>
         <nav class="footer-links" aria-label="Footer links">
+          <a href="./tools/">Tools</a>
           <a href="./no-contact-tracker/">Tracker</a>
+          <a href="./no-contact-calculator/">Calculator</a>
           <a href="./want-to-text-your-ex/">SOS pause</a>
           <a href="./no-contact-milestone-card/">Milestone card</a>
           <a href="./no-contact-rule-after-breakup/">No contact rule</a>
@@ -496,6 +594,7 @@
 
     <script src="./analytics.js"></script>
     <script src="./date-utils.js"></script>
+    <script src="./milestone-card.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

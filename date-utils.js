@@ -67,6 +67,51 @@
     );
   }
 
+  function formatElapsedSince(isoDate, now = new Date()) {
+    if (!isValidISODate(isoDate)) return "";
+    const [year, month, day] = isoDate.split("-").map(Number);
+    const startLocal = new Date(year, month - 1, day, 0, 0, 0, 0);
+    const diffMs = Math.max(0, now.getTime() - startLocal.getTime());
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const days = daysBetween(isoDate, todayISO(now));
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return `${days}d · ${pad2(hours)}h · ${pad2(minutes)}m · ${pad2(seconds)}s`;
+  }
+
+  function bindDateQuickPicks(rootDoc = typeof document !== "undefined" ? document : null, onChange) {
+    if (!rootDoc) return;
+    rootDoc.querySelectorAll("[data-quick-date]").forEach((button) => {
+      if (button.dataset.quickBound) return;
+      button.dataset.quickBound = "1";
+      button.addEventListener("click", () => {
+        const targetSelector = button.dataset.target;
+        const target = targetSelector ? rootDoc.querySelector(targetSelector) : null;
+        if (!target) return;
+        const today = todayISO();
+        const value = button.dataset.quickDate === "yesterday" ? addDaysISO(today, -1) : today;
+        target.value = value;
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+        if (typeof onChange === "function") onChange(value, target);
+      });
+    });
+
+    rootDoc.querySelectorAll(".native-date-proxy").forEach((picker) => {
+      if (picker.dataset.proxyBound) return;
+      picker.dataset.proxyBound = "1";
+      picker.max = todayISO();
+      picker.addEventListener("change", () => {
+        const targetSelector = picker.dataset.proxyTarget;
+        const target = targetSelector ? rootDoc.querySelector(targetSelector) : null;
+        if (!target || !picker.value) return;
+        target.value = picker.value;
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+        if (typeof onChange === "function") onChange(picker.value, target);
+      });
+    });
+  }
+
   function getSafeStorage(storage) {
     if (storage) return storage;
     try {
@@ -147,6 +192,8 @@
     daysBetween,
     addDaysISO,
     formatShortDate,
+    formatElapsedSince,
+    bindDateQuickPicks,
     readSavedLastContactDate,
     syncLastContactDate,
     clearSavedCalculatorDate
