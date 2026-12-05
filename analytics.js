@@ -8,7 +8,7 @@
     "no_contact_date_saved", "no_contact_length_completed",
     "ex_message_check_completed", "milestone_card_downloaded",
     "free_tracker_link_copied", "free_tool_shared",
-    "streak_reset_saved", "backup_exported"
+    "streak_reset_saved", "backup_exported", "pwa_installed"
   ]);
   let enabled = false;
   let loaded = false;

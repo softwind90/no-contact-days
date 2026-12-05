@@ -32,6 +32,10 @@
     <link rel="icon" href="./favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#081b2a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="stylesheet" href="./styles.css" />
     <script type="application/ld+json">
       {
@@ -388,6 +392,17 @@
           </article>
         </section>
 
+        <section class="backup-bar pwa-banner hidden" id="installPwaBanner" aria-label="Install app on home screen">
+          <div class="backup-copy">
+            <strong>Keep your counter one tap away</strong>
+            <span id="installPwaMessage">Install No Contact Days on your home screen for one-tap offline check-ins.</span>
+          </div>
+          <div class="backup-actions">
+            <button class="primary-btn" id="installPwaBtn" type="button">Add to Home Screen</button>
+            <button class="secondary-btn" id="dismissPwaBtn" type="button">Not now</button>
+          </div>
+        </section>
+
         <section class="backup-bar" aria-label="Local data backup">
           <div class="backup-copy">
             <strong>Local backup</strong>
@@ -596,5 +611,6 @@
     <script src="./date-utils.js"></script>
     <script src="./milestone-card.js"></script>
     <script src="./app.js"></script>
+    <script src="./pwa.js"></script>
   </body>
 </html>

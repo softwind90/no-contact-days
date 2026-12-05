@@ -95,6 +95,8 @@ test("all HTML pages have valid JSON-LD, favicon, OG tags, and intact local link
     const html = fs.readFileSync(file, "utf8");
 
     assert.ok(html.includes('rel="icon"'), `${rel} missing favicon`);
+    assert.ok(html.includes('rel="manifest"'), `${rel} missing PWA manifest`);
+    assert.ok(html.includes('pwa.js'), `${rel} missing pwa.js`);
     assert.ok(html.includes('property="og:title"'), `${rel} missing og:title`);
     assert.ok(html.includes('name="twitter:card"'), `${rel} missing twitter:card`);
 

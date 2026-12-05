@@ -140,6 +140,25 @@ function syncPage(filePath) {
     }
   }
 
+  // 4. Ensure PWA manifest, theme-color, and pwa.js registration across all active pages
+  const prefix = isRoot ? "./" : "../";
+  if (!updated.includes('rel="manifest"')) {
+    const pwaHeadBlock = [
+      `    <meta name="theme-color" content="#081b2a" />`,
+      `    <meta name="apple-mobile-web-app-capable" content="yes" />`,
+      `    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />`,
+      `    <link rel="manifest" href="${prefix}manifest.webmanifest" />`
+    ].join("\n");
+    const stylesheetTag = `    <link rel="stylesheet" href="${prefix}styles.css" />`;
+    if (updated.includes(stylesheetTag)) {
+      updated = updated.replace(stylesheetTag, `${pwaHeadBlock}\n${stylesheetTag}`);
+    }
+  }
+
+  if (!updated.includes("pwa.js")) {
+    updated = updated.replace("  </body>", `    <script src="${prefix}pwa.js"></script>\n  </body>`);
+  }
+
   const changed = updated !== original;
   if (changed && !checkOnly) {
     fs.writeFileSync(filePath, updated, "utf8");

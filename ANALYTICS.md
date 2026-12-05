@@ -13,7 +13,7 @@ Enhanced Measurement was disabled in the matching web stream on October 22, 2026
 
 ## Events
 
-Allowed names: `tracker_created`, `daily_checkin_saved`, `no_contact_days_calculated`, `mini_no_contact_calculated`, `mini_breakup_days_calculated`, `no_contact_date_saved`, `no_contact_length_completed`, `ex_message_check_completed`, `milestone_card_downloaded`, `free_tracker_link_copied`, `free_tool_shared`, `streak_reset_saved`, and `backup_exported`. No caller properties are forwarded, and private journaling actions (such as unsent letters or memory vault entries) remain excluded. Repeated check-in saves are events, not necessarily distinct user-days; count distinct users/dates when analyzing frequency.
+Allowed names: `tracker_created`, `daily_checkin_saved`, `no_contact_days_calculated`, `mini_no_contact_calculated`, `mini_breakup_days_calculated`, `no_contact_date_saved`, `no_contact_length_completed`, `ex_message_check_completed`, `milestone_card_downloaded`, `free_tracker_link_copied`, `free_tool_shared`, `streak_reset_saved`, `backup_exported`, and `pwa_installed`. No caller properties are forwarded, and private journaling actions (such as unsent letters or memory vault entries) remain excluded. Repeated check-in saves are events, not necessarily distinct user-days; count distinct users/dates when analyzing frequency.
 
 The implementation replaces the old local analytics event logger; it does not delete tracker data or an existing legacy local event history. Referrers are reduced to their origin. URL sanitization also removes campaign parameters, so campaign attribution is deliberately limited in this first version.
 
