@@ -3095,3 +3095,196 @@ body:not(.home-page) .footer-links a {
   display: block;
   border-radius: 14px;
 }
+
+
+/* --- UI Visual Polish Pass (Contrast, Grid Balance, Hero Harmony, Controls & Tabs) --- */
+.home-page,
+body:not(.home-page) .article-hero,
+body:not(.home-page) .calculator-tool {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 1. High-contrast links and milestone headings on dark Moonlit Mist cards */
+.home-page .intent-grid a,
+.home-page .guide-list a,
+.home-page .seo-grid a,
+.home-page .topic-hub a,
+.home-page .text-link {
+  color: #a6e3d9;
+  text-decoration: underline;
+  text-decoration-color: rgba(166, 227, 217, 0.42);
+  text-underline-offset: 3px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+.home-page .intent-grid a:hover,
+.home-page .guide-list a:hover,
+.home-page .seo-grid a:hover,
+.home-page .topic-hub a:hover,
+.home-page .text-link:hover {
+  color: #effaf8;
+  text-decoration-color: #effaf8;
+}
+
+.home-page .guide-list strong {
+  color: #f3faf9;
+  font-weight: 700;
+}
+
+.home-page .guide-list a {
+  display: inline-flex;
+  margin-top: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.home-page .timeline-node strong,
+.home-page .list-item strong {
+  color: #f3faf9;
+}
+
+.home-page .list-item span {
+  color: #a4c9c5;
+}
+
+/* 2. Eliminate desktop orphan cards across 3-card and 5-card grids */
+.conversion-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.featured-tool-card {
+  grid-column: auto;
+  min-height: 184px;
+  padding: 22px;
+}
+
+.guide-list {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.comparison-list {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+/* 3. Fix Import JSON <label> button alignment (override global label grid) */
+.backup-import-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+  line-height: 1;
+}
+
+.backup-actions .secondary-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+}
+
+/* 4. Calculator & subpage hero balance and restrained share strip */
+.calculator-stage {
+  align-items: start;
+}
+
+.calculator-stage .article-hero,
+body:not(.home-page) .calculator-tool {
+  min-height: 0;
+  align-self: start;
+}
+
+/* Paint above-the-fold hero surfaces immediately (avoid LCP opacity:0 delay) */
+.home-page .setup-form,
+body:not(.home-page) .article-hero {
+  animation: none;
+}
+
+.calculator-stage .article-hero h1 {
+  font-size: clamp(2.2rem, 3.6vw, 3.1rem);
+  line-height: 1.08;
+}
+
+body:not(.home-page) .article-hero .secondary-btn {
+  color: #e9f5f3;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(214, 237, 235, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+body:not(.home-page) .article-hero .secondary-btn:hover {
+  color: #ffffff;
+  background: rgba(155, 218, 206, 0.16);
+  border-color: rgba(155, 218, 206, 0.5);
+}
+
+body:not(.home-page) .article-hero .share-action {
+  align-items: center;
+  gap: 14px;
+}
+
+body:not(.home-page) .article-hero .share-action .mini-result {
+  min-height: 0;
+  padding: 4px 0 4px 12px;
+  color: rgba(220, 238, 236, 0.84);
+  background: transparent;
+  border: 0;
+  border-left: 2px solid rgba(155, 218, 206, 0.45);
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 0.9rem;
+}
+
+/* 5. Harmonized native form controls & mobile tab scroll polish */
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: #8bc8be;
+  cursor: pointer;
+}
+
+body:not(.home-page) .article-body input[type="range"],
+body:not(.home-page) .article-body input[type="checkbox"] {
+  accent-color: #3f695b;
+}
+
+.tabs {
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 218, 206, 0.35) transparent;
+}
+
+.tabs::-webkit-scrollbar {
+  height: 5px;
+}
+
+.tabs::-webkit-scrollbar-thumb {
+  background: rgba(155, 218, 206, 0.32);
+  border-radius: 999px;
+}
+
+.tab {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1080px) {
+  .guide-list {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .conversion-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tabs {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+  }
+}
+
+@media (max-width: 640px) {
+  .guide-list {
+    grid-template-columns: 1fr;
+  }
+}
