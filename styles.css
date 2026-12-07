@@ -3369,3 +3369,313 @@ body:not(.home-page) .article-body input[type="checkbox"] {
   background: rgba(155, 218, 206, 0.1);
   border-left-color: #87cfc3;
 }
+
+
+/* --- Daily Recovery Stage Briefing & Interactive Timeline Explorer --- */
+.daily-stage-card,
+.timeline-explorer {
+  margin: 18px 0 22px;
+  padding: 24px 26px;
+  border-radius: 16px;
+  color: #edf6f5;
+  background: linear-gradient(145deg, rgba(13, 38, 53, 0.84), rgba(8, 26, 39, 0.88));
+  border: 1px solid rgba(186, 232, 226, 0.24);
+  box-shadow:
+    0 24px 64px rgba(2, 12, 22, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px) saturate(114%);
+  -webkit-font-smoothing: antialiased;
+}
+
+.daily-stage-head,
+.explorer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.daily-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.phase-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #08241f;
+  background: linear-gradient(105deg, #a7ddd3, #82c2b8);
+  border-radius: 999px;
+}
+
+.daily-stage-day-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #a9ccc9;
+}
+
+.daily-stage-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-stage-nav .chip-btn:disabled,
+.explorer-step-btns .chip-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.stage-timeline-link {
+  margin-left: 4px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.daily-stage-title {
+  margin: 0 0 16px;
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  line-height: 1.2;
+  color: #f6fbfa;
+}
+
+.daily-stage-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stage-insight-box {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(186, 232, 226, 0.14);
+}
+
+.stage-box-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #9bdace;
+}
+
+.stage-insight-box p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: #d6e7e5;
+}
+
+.stage-insight-box .text-link {
+  display: inline-flex;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #a6e3d9;
+}
+
+.daily-stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(186, 232, 226, 0.14);
+}
+
+.daily-stage-reminder {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: #d9ecea;
+}
+
+.tomorrow-teaser {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #b5d6d4;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(166, 227, 217, 0.32);
+  border-radius: 999px;
+}
+
+/* Interactive Explorer on /breakup-recovery-timeline/ */
+.timeline-explorer h2 {
+  margin: 4px 0 0;
+  color: #f6fbfa;
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+}
+
+.timeline-explorer .chip-btn {
+  color: #d9eeec;
+  background: rgba(16, 42, 60, 0.62);
+  border-color: rgba(155, 218, 206, 0.28);
+}
+
+.timeline-explorer .chip-btn:hover {
+  color: #ffffff;
+  background: rgba(26, 63, 86, 0.82);
+  border-color: rgba(155, 218, 206, 0.5);
+}
+
+.timeline-explorer .chip-btn.is-active {
+  color: #08241f;
+  background: linear-gradient(105deg, #a7ddd3, #82c2b8);
+  border-color: transparent;
+}
+
+.phase-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.phase-tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.phase-tab-btn strong {
+  font-size: 0.8rem;
+}
+
+.phase-tab-btn span {
+  font-size: 0.72rem;
+  opacity: 0.86;
+}
+
+.explorer-slider-row {
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: rgba(4, 18, 29, 0.48);
+  border: 1px solid rgba(186, 232, 226, 0.14);
+}
+
+.explorer-slider-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.explorer-slider-head label span {
+  color: #c7dddb;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.explorer-step-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.explorer-step-btns strong {
+  min-width: 64px;
+  text-align: center;
+  color: #f6fbfa;
+  font-size: 0.96rem;
+}
+
+.explorer-slider-row input[type="range"] {
+  width: 100%;
+  margin: 4px 0 12px;
+}
+
+.explorer-stage-body {
+  padding-top: 6px;
+}
+
+.explorer-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+body:not(.home-page) .timeline-explorer .primary-btn,
+body:not(.home-page) .timeline-explorer .secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  line-height: 1.1;
+}
+
+body:not(.home-page) .timeline-explorer .primary-btn {
+  color: #08241f;
+  background: linear-gradient(105deg, #a7ddd3, #82c2b8);
+}
+
+body:not(.home-page) .timeline-explorer .secondary-btn {
+  color: #e9f5f3;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(214, 237, 235, 0.28);
+}
+
+body:not(.home-page) .timeline-explorer .secondary-btn:hover {
+  color: #ffffff;
+  background: rgba(155, 218, 206, 0.16);
+  border-color: rgba(155, 218, 206, 0.5);
+}
+
+body:not(.home-page) .timeline-explorer .text-link {
+  color: #a6e3d9;
+  text-decoration: underline;
+  text-decoration-color: rgba(166, 227, 217, 0.45);
+  text-underline-offset: 3px;
+}
+
+body:not(.home-page) .timeline-explorer .text-link:hover {
+  color: #effaf8;
+  text-decoration-color: #effaf8;
+}
+
+@media (max-width: 980px) {
+  .phase-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .daily-stage-card,
+  .timeline-explorer {
+    padding: 18px;
+  }
+
+  .daily-stage-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .phase-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

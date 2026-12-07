@@ -1,9 +1,10 @@
-const CACHE_VERSION = "no-contact-days-v1";
+const CACHE_VERSION = "no-contact-days-v2";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/styles.css",
   "/date-utils.js",
+  "/daily-stages.js",
   "/milestone-card.js",
   "/app.js",
   "/analytics.js",
@@ -17,7 +18,8 @@ const PRECACHE_URLS = [
   "/assets/icon-192.png",
   "/want-to-text-your-ex/",
   "/no-contact-calculator/",
-  "/no-contact-milestone-card/"
+  "/no-contact-milestone-card/",
+  "/breakup-recovery-timeline/"
 ];
 
 self.addEventListener("install", (event) => {

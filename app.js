@@ -15,6 +15,7 @@ const {
 } = window.NoContactDateUtils;
 
 const { drawMilestoneCard } = window.NoContactMilestoneCard;
+const { getDailyStage } = window.NoContactDailyStages || {};
 
 const defaultState = {
   profile: null,
@@ -31,6 +32,7 @@ const $$ = (selector) => document.querySelectorAll(selector);
 let state = loadState();
 let shareTextDirty = false;
 let liveTimerInterval = null;
+let viewedStageDay = null;
 
 const nowInit = new Date();
 let calendarViewYear = nowInit.getFullYear();
@@ -142,12 +144,71 @@ function render() {
   }
 
   startLiveTimer();
+  renderDailyStage(noContactDays);
   renderCalendar();
   renderLetters();
   renderVault();
   renderTimeline();
   updateShareText();
   drawShareCard();
+}
+
+function renderDailyStage(currentNoContactDays) {
+  const card = $("#dailyStageCard");
+  if (!card || typeof getDailyStage !== "function") return;
+
+  const maxUnlocked = Math.max(0, currentNoContactDays);
+  if (viewedStageDay === null || viewedStageDay > maxUnlocked) {
+    viewedStageDay = maxUnlocked;
+  }
+
+  const displayDay = Math.max(0, Math.min(viewedStageDay, maxUnlocked));
+  const stage = getDailyStage(displayDay);
+  const isToday = displayDay === maxUnlocked;
+
+  $("#dailyPhasePill").textContent = stage.phase.label;
+  $("#dailyStageDayLabel").textContent = isToday
+    ? `Today · Day ${displayDay}`
+    : `Unlocked earlier · Day ${displayDay} of ${maxUnlocked}`;
+  $("#dailyStageTitle").textContent = `Day ${displayDay} — ${stage.title}`;
+  $("#dailyStageHappening").textContent = stage.happening;
+  $("#dailyStageAction").textContent = stage.microAction;
+  $("#dailyStageReminder").textContent = `“${stage.reminder}”`;
+
+  const guideLink = $("#dailyStageGuideLink");
+  if (guideLink) {
+    if (stage.guidePath) {
+      guideLink.href = `./${stage.guidePath}`;
+      guideLink.textContent = stage.guideLabel || "Read related guide";
+      guideLink.classList.remove("hidden");
+    } else {
+      guideLink.classList.add("hidden");
+    }
+  }
+
+  const prevBtn = $("#stagePrevDayBtn");
+  const nextBtn = $("#stageNextDayBtn");
+  const todayBtn = $("#stageTodayBtn");
+  if (prevBtn) prevBtn.disabled = displayDay <= 0;
+  if (nextBtn) nextBtn.disabled = displayDay >= maxUnlocked;
+  if (todayBtn) todayBtn.classList.toggle("hidden", isToday);
+
+  const teaser = $("#dailyStageTeaser");
+  if (teaser) {
+    if (isToday && stage.nextPreview) {
+      const unlockText =
+        stage.nextPreview.nextDay === displayDay + 1
+          ? `Unlocks tomorrow · Day ${stage.nextPreview.nextDay}: ${stage.nextPreview.title}`
+          : `Next milestone · Day ${stage.nextPreview.nextDay}: ${stage.nextPreview.title}`;
+      teaser.textContent = unlockText;
+      teaser.classList.remove("hidden");
+    } else if (!isToday) {
+      teaser.textContent = `Viewing Day ${displayDay} · Today is Day ${maxUnlocked}`;
+      teaser.classList.remove("hidden");
+    } else {
+      teaser.classList.add("hidden");
+    }
+  }
 }
 
 function renderCalendar() {
@@ -606,6 +667,7 @@ $("#streakResetForm")?.addEventListener("submit", (event) => {
     trigger
   });
   state.profile.lastContactDate = newLastContactDate;
+  viewedStageDay = null;
   saveState();
   event.currentTarget.reset();
   $("#streakResetPanel").classList.add("hidden");
@@ -725,10 +787,34 @@ $("#copyToolLink").addEventListener("click", async () => {
   }
 });
 
+$("#stagePrevDayBtn")?.addEventListener("click", () => {
+  if (!state.profile) return;
+  const maxUnlocked = daysBetween(getCounterStartDate());
+  const current = viewedStageDay === null ? maxUnlocked : viewedStageDay;
+  viewedStageDay = Math.max(0, current - 1);
+  renderDailyStage(maxUnlocked);
+});
+
+$("#stageNextDayBtn")?.addEventListener("click", () => {
+  if (!state.profile) return;
+  const maxUnlocked = daysBetween(getCounterStartDate());
+  const current = viewedStageDay === null ? maxUnlocked : viewedStageDay;
+  viewedStageDay = Math.min(maxUnlocked, current + 1);
+  renderDailyStage(maxUnlocked);
+});
+
+$("#stageTodayBtn")?.addEventListener("click", () => {
+  if (!state.profile) return;
+  const maxUnlocked = daysBetween(getCounterStartDate());
+  viewedStageDay = maxUnlocked;
+  renderDailyStage(maxUnlocked);
+});
+
 $("#resetBtn").addEventListener("click", () => {
   const confirmed = confirm("Start over? This will clear all tracker data stored in this browser.");
   if (!confirmed) return;
   state = { ...defaultState };
+  viewedStageDay = null;
   saveState();
   clearSavedCalculatorDate();
   render();

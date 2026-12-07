@@ -245,6 +245,40 @@
           </div>
         </section>
 
+        <section class="daily-stage-card" id="dailyStageCard" aria-label="Today's recovery stage briefing">
+          <div class="daily-stage-head">
+            <div class="daily-stage-meta">
+              <span class="phase-pill" id="dailyPhasePill">Phase 1</span>
+              <span class="daily-stage-day-label" id="dailyStageDayLabel">Today · Day 0</span>
+            </div>
+            <div class="daily-stage-nav" aria-label="Browse unlocked days">
+              <button class="chip-btn" id="stagePrevDayBtn" type="button" aria-label="Previous unlocked day">&lsaquo; Prev</button>
+              <button class="chip-btn hidden" id="stageTodayBtn" type="button">Today</button>
+              <button class="chip-btn" id="stageNextDayBtn" type="button" aria-label="Next unlocked day">Next &rsaquo;</button>
+              <a class="text-link stage-timeline-link" href="./breakup-recovery-timeline/">Full timeline</a>
+            </div>
+          </div>
+
+          <h2 class="daily-stage-title" id="dailyStageTitle">Closing the loop</h2>
+
+          <div class="daily-stage-columns">
+            <article class="stage-insight-box">
+              <span class="stage-box-label">What is happening today</span>
+              <p id="dailyStageHappening"></p>
+            </article>
+            <article class="stage-insight-box">
+              <span class="stage-box-label">One small step today</span>
+              <p id="dailyStageAction"></p>
+              <a class="text-link hidden" id="dailyStageGuideLink" href="./no-contact-rule-after-breakup/">Read guide</a>
+            </article>
+          </div>
+
+          <div class="daily-stage-footer">
+            <p class="daily-stage-reminder" id="dailyStageReminder"></p>
+            <span class="tomorrow-teaser" id="dailyStageTeaser"></span>
+          </div>
+        </section>
+
         <nav class="tabs" aria-label="Tracker tools">
           <button class="tab active" data-tab="today" type="button">Daily Check-in</button>
           <button class="tab" data-tab="calendar" type="button">Calendar</button>
@@ -616,6 +650,7 @@
 
     <script src="./analytics.js"></script>
     <script src="./date-utils.js"></script>
+    <script src="./daily-stages.js"></script>
     <script src="./milestone-card.js"></script>
     <script src="./app.js"></script>
     <script src="./pwa.js"></script>
