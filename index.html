@@ -169,8 +169,11 @@
             <p class="dashboard-subtitle">A boundary protected since <span id="lastContactDisplay"></span><span id="personContext"></span>.</p>
           </div>
           <div class="topbar-actions">
-            <button class="secondary-btn" id="toggleStreakResetBtn" type="button">Reset streak</button>
-            <button class="ghost-btn" id="resetBtn" type="button">Start over</button>
+            <div class="streak-reset-action">
+              <button class="secondary-btn" id="toggleStreakResetBtn" type="button" aria-describedby="streakResetHint">Reset streak</button>
+              <span id="streakResetHint">Change the start date. Keep your history.</span>
+            </div>
+            <a class="ghost-btn" href="#dataSettings">Data settings</a>
           </div>
         </header>
 
@@ -487,6 +490,15 @@
             <button class="secondary-btn" id="dismissPwaBtn" type="button">Not now</button>
           </div>
         </section>
+
+        <details class="data-settings" id="dataSettings">
+          <summary>Data settings</summary>
+          <div class="data-settings-body">
+            <h2>Clear all tracker data</h2>
+            <p>This removes your profile, check-ins, unsent messages, memories, and streak history from this browser. Export a backup below if you want to keep a copy.</p>
+            <button class="ghost-btn" id="resetBtn" type="button">Clear all tracker data</button>
+          </div>
+        </details>
 
         <section class="backup-bar" aria-label="Local data backup">
           <div class="backup-copy">
