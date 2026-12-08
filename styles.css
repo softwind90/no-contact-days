@@ -4144,7 +4144,7 @@ body:not(.home-page) .sos-pause-tool .text-link {
 }
 
 .streak-reset-action span {
-  color: var(--muted);
+  color: var(--dream-muted, var(--muted));
   font-size: 0.8rem;
   line-height: 1.4;
 }
@@ -4152,7 +4152,7 @@ body:not(.home-page) .sos-pause-tool .text-link {
 .data-settings {
   margin: 24px 0 16px;
   padding: 18px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--dream-line, var(--line));
   border-radius: 18px;
   scroll-margin-top: 100px;
 }
