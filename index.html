@@ -201,9 +201,10 @@
             </div>
             <p class="form-error" id="streakResetError" role="alert"></p>
             <div class="button-row">
-              <button class="primary-btn" type="submit">Save Clean Reset</button>
+              <button class="primary-btn" id="holdConfirmResetBtn" type="button"><span>Hold 2s · Confirm Clean Reset</span></button>
               <button class="secondary-btn" id="cancelStreakResetBtn" type="button">Cancel</button>
             </div>
+            <p class="hold-hint">Press and hold for 2 seconds to avoid accidental resets.</p>
           </form>
         </section>
 
@@ -282,9 +283,10 @@
         <nav class="tabs" aria-label="Tracker tools">
           <button class="tab active" data-tab="today" type="button">Daily Check-in</button>
           <button class="tab" data-tab="calendar" type="button">Calendar</button>
-          <button class="tab" data-tab="letters" type="button">Unsent Letter</button>
+          <button class="tab" data-tab="letters" type="button">Unsent Chat</button>
+          <button class="tab" data-tab="reality" type="button">Reality Check</button>
           <button class="tab" data-tab="vault" type="button">Memory Vault</button>
-          <button class="tab" data-tab="timeline" type="button">Recovery Timeline</button>
+          <button class="tab" data-tab="timeline" type="button">Timeline</button>
           <button class="tab" data-tab="share" type="button">Milestone Card</button>
         </nav>
 
@@ -338,17 +340,52 @@
 
           <article class="panel tab-panel hidden" id="lettersPanel">
             <div class="panel-heading">
-              <p class="eyebrow">Unsent Letter</p>
-              <h2>A safe place for the message you should not send</h2>
+              <p class="eyebrow">Unsent Chat · Never Delivered</p>
+              <h2>Say everything you want—without sending it to them</h2>
             </div>
-            <form id="letterForm" class="stack-form">
-              <textarea name="letter" maxlength="320" placeholder="I passed that place today and thought of you."></textarea>
-              <div class="button-row">
-                <button class="primary-btn" type="submit" data-mode="seal">Seal It</button>
-                <button class="secondary-btn" type="submit" data-mode="later">Open in 30 Days</button>
+            <div class="sim-chat-shell" aria-label="Simulated unsent chat sandbox">
+              <div class="sim-chat-topbar">
+                <div class="sim-chat-recipient">
+                  <span class="sim-chat-avatar" aria-hidden="true">☾</span>
+                  <div>
+                    <strong>To: <span id="chatRecipientName">Someone</span></strong>
+                    <span>Private offline sandbox · Messages never leave this device</span>
+                  </div>
+                </div>
+                <span class="sim-chat-pill">Not sent</span>
               </div>
+              <div class="sim-chat-stream" id="lettersList" aria-live="polite"></div>
+              <form id="letterForm" class="sim-chat-composer">
+                <textarea name="letter" id="letterInput" maxlength="320" placeholder="Type the text you wish you could send..."></textarea>
+                <div class="button-row">
+                  <button class="primary-btn" type="submit" data-mode="seal">Send to Self (Never Sent)</button>
+                  <button class="secondary-btn" id="holdSealLetterBtn" type="button"><span>Hold 2s · Seal 30 Days</span></button>
+                </div>
+                <p class="hold-hint" id="letterHoldHint">Tap to hold locally, or press &amp; hold 2 seconds to lock away for 30 days.</p>
+              </form>
+            </div>
+          </article>
+
+          <article class="panel tab-panel hidden" id="realityPanel">
+            <div class="panel-heading">
+              <p class="eyebrow">Reality Check · Fight the Nostalgia Filter</p>
+              <h2>Why you chose space</h2>
+              <p>When late-night longing edits out the bad parts, read your own honest reasons. These also appear automatically inside the 60-second SOS pause tool.</p>
+            </div>
+            <div class="preset-chips" aria-label="Common reality check starters">
+              <button class="chip-btn" type="button" data-reality-preset="Mixed signals kept my nervous system in constant anxiety.">Mixed signals</button>
+              <button class="chip-btn" type="button" data-reality-preset="I felt lonelier in that relationship than I do on my own.">Lonely together</button>
+              <button class="chip-btn" type="button" data-reality-preset="Their words sounded sweet, but their follow-through was inconsistent.">Inconsistent effort</button>
+              <button class="chip-btn" type="button" data-reality-preset="I kept shrinking my own boundaries just to avoid conflict.">Shrinking boundaries</button>
+            </div>
+            <form id="realityForm" class="stack-form">
+              <label>
+                <span>Add one honest reason it ended (or an ick you do not want to forget)</span>
+                <textarea name="reason" id="realityInput" maxlength="200" placeholder="Write the exact truth your future self needs to remember at 2 AM..." required></textarea>
+              </label>
+              <button class="primary-btn" type="submit">Save to Reality Check</button>
             </form>
-            <div class="list" id="lettersList"></div>
+            <div class="list" id="realityList"></div>
           </article>
 
           <article class="panel tab-panel hidden" id="vaultPanel">
@@ -383,9 +420,22 @@
 
           <article class="panel tab-panel hidden" id="timelinePanel">
             <div class="panel-heading">
-              <p class="eyebrow">Recovery Timeline</p>
-              <h2>Your no contact milestones</h2>
+              <p class="eyebrow">Recovery Timeline &amp; Mood Trend</p>
+              <h2>Watch the waves soften over time</h2>
             </div>
+            <section class="trend-card" id="trendChartCard" aria-label="Missing level trend chart">
+              <div class="trend-card-head">
+                <div>
+                  <span class="stage-box-label">Missing-level trend (0–10)</span>
+                  <p class="trend-summary" id="trendSummary">Save 2 or more daily check-ins to reveal your trend curve.</p>
+                </div>
+                <div class="calendar-legend trend-legend" aria-hidden="true">
+                  <span><i class="legend-swatch swatch-checkin"></i>Check-in</span>
+                  <span><i class="legend-swatch swatch-urge"></i>Urge resisted</span>
+                </div>
+              </div>
+              <div id="trendChartMount"></div>
+            </section>
             <div class="timeline" id="timelineList"></div>
           </article>
 
@@ -651,6 +701,7 @@
     <script src="./analytics.js"></script>
     <script src="./date-utils.js"></script>
     <script src="./daily-stages.js"></script>
+    <script src="./recovery-insights.js"></script>
     <script src="./milestone-card.js"></script>
     <script src="./app.js"></script>
     <script src="./pwa.js"></script>

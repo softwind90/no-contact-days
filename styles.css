@@ -3679,3 +3679,459 @@ body:not(.home-page) .timeline-explorer .text-link:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* --- 5 Signature Recovery Features: Simulated Chat, Reality Check, Trend SVG, Breathing Orb & Hold Ritual --- */
+
+/* 1. Press & Hold Ritual Button */
+.hold-btn {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.hold-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--hold-progress, 0%);
+  background: linear-gradient(90deg, rgba(167, 221, 211, 0.36), rgba(130, 194, 184, 0.52));
+  transition: width 40ms linear;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hold-btn > span {
+  position: relative;
+  z-index: 1;
+}
+
+.hold-btn.is-holding {
+  border-color: rgba(167, 221, 211, 0.72);
+  box-shadow: 0 0 24px rgba(155, 218, 206, 0.25);
+}
+
+.hold-btn.hold-complete {
+  border-color: #a7ddd3;
+  box-shadow: 0 0 30px rgba(167, 221, 211, 0.45);
+}
+
+.hold-hint {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: rgba(199, 222, 220, 0.72);
+}
+
+/* 2. Simulated Unsent Chat Sandbox (Homepage) */
+.sim-chat-shell {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(5, 20, 32, 0.72);
+  border: 1px solid rgba(186, 232, 226, 0.18);
+}
+
+.sim-chat-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(186, 232, 226, 0.14);
+}
+
+.sim-chat-recipient {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-chat-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(155, 218, 206, 0.14);
+  border: 1px solid rgba(155, 218, 206, 0.34);
+  color: #dff4f0;
+  font-size: 1rem;
+}
+
+.sim-chat-recipient strong {
+  display: block;
+  color: #f4faf9;
+  font-size: 0.94rem;
+}
+
+.sim-chat-recipient span {
+  display: block;
+  color: rgba(195, 219, 218, 0.74);
+  font-size: 0.78rem;
+}
+
+.sim-chat-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a6e3d9;
+  background: rgba(155, 218, 206, 0.12);
+  border: 1px solid rgba(155, 218, 206, 0.28);
+}
+
+.sim-chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px 4px;
+}
+
+.sim-bubble {
+  max-width: min(84%, 560px);
+  padding: 12px 15px;
+  border-radius: 16px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.sim-bubble p {
+  margin: 0;
+}
+
+.sim-bubble-outgoing {
+  align-self: flex-end;
+  color: #f4faf9;
+  background: linear-gradient(135deg, rgba(46, 108, 102, 0.86), rgba(29, 77, 79, 0.92));
+  border: 1px solid rgba(167, 221, 211, 0.34);
+  border-bottom-right-radius: 5px;
+}
+
+.sim-bubble-system {
+  align-self: flex-start;
+  color: #cbe2e0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(186, 232, 226, 0.16);
+  border-bottom-left-radius: 5px;
+  font-size: 0.88rem;
+}
+
+.sim-bubble-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.74rem;
+  color: rgba(220, 241, 238, 0.78);
+}
+
+.sim-chat-composer {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(186, 232, 226, 0.14);
+}
+
+/* 3. Reality Check Panel */
+.reality-item {
+  border-left: 3px solid #9bdace;
+}
+
+/* 4. Missing-Level Trend SVG Card */
+.trend-card {
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(5, 20, 32, 0.64);
+  border: 1px solid rgba(186, 232, 226, 0.18);
+}
+
+.trend-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.trend-summary {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #d4e8e6;
+}
+
+.trend-legend {
+  margin: 0;
+}
+
+.trend-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.trend-empty-placeholder {
+  padding: 18px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: rgba(196, 220, 218, 0.76);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(186, 232, 226, 0.22);
+}
+
+/* 5. Dark Moonlit SOS Pause Tool (Breathing Ring + Simulated Chat + Synced Reality Check) */
+body:not(.home-page) .mini-tool.sos-pause-tool {
+  color: #edf6f5;
+  background: linear-gradient(145deg, rgba(16, 44, 58, 0.92), rgba(7, 25, 38, 0.95));
+  border-color: rgba(186, 232, 226, 0.28);
+  box-shadow:
+    0 28px 72px rgba(2, 12, 22, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px);
+}
+
+body:not(.home-page) .sos-pause-tool h2 {
+  color: #f6fbfa;
+}
+
+body:not(.home-page) .sos-pause-tool p,
+body:not(.home-page) .sos-pause-tool label span {
+  color: #c8dedc;
+}
+
+body:not(.home-page) .sos-pause-tool textarea {
+  color: #f4faf9;
+  background: rgba(4, 18, 29, 0.68);
+  border-color: rgba(186, 232, 226, 0.24);
+}
+
+body:not(.home-page) .sos-pause-tool textarea::placeholder {
+  color: rgba(204, 226, 224, 0.56);
+}
+
+body:not(.home-page) .sos-pause-tool .primary-btn {
+  color: #08241f;
+  background: linear-gradient(105deg, #a7ddd3, #82c2b8);
+}
+
+body:not(.home-page) .sos-pause-tool .secondary-btn {
+  color: #e9f5f3;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(214, 237, 235, 0.26);
+}
+
+body:not(.home-page) .sos-pause-tool .mini-result {
+  color: #dcefeb;
+  background: rgba(155, 218, 206, 0.1);
+  border-left-color: #87cfc3;
+}
+
+body:not(.home-page) .sos-pause-tool .text-link {
+  color: #a6e3d9;
+  text-decoration: underline;
+  text-decoration-color: rgba(166, 227, 217, 0.45);
+  text-underline-offset: 3px;
+}
+
+.breathing-stage {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px 12px;
+  border-radius: 14px;
+  background: rgba(4, 17, 27, 0.52);
+  border: 1px solid rgba(186, 232, 226, 0.16);
+}
+
+.breathing-stage .primary-btn,
+.breathing-stage .mini-result {
+  width: 100%;
+}
+
+.breathing-orb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 128px;
+  margin: 8px 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 38% 32%, rgba(183, 236, 228, 0.28), rgba(40, 102, 104, 0.36) 62%, rgba(10, 32, 46, 0.78));
+  border: 1.5px solid rgba(167, 221, 211, 0.45);
+  box-shadow:
+    0 0 28px rgba(155, 218, 206, 0.2),
+    inset 0 0 22px rgba(183, 236, 228, 0.14);
+  transform: scale(1);
+  transition: transform 1.2s ease, box-shadow 1.2s ease;
+}
+
+.breathing-orb strong {
+  font-size: 1.65rem;
+  line-height: 1.1;
+  color: #f6fbfa;
+  font-variant-numeric: tabular-nums;
+}
+
+.breathing-orb span {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #a6e3d9;
+}
+
+.breathing-orb.is-inhale {
+  transform: scale(1.18);
+  transition: transform 4s ease-in-out, box-shadow 4s ease-in-out;
+  box-shadow:
+    0 0 46px rgba(155, 218, 206, 0.44),
+    inset 0 0 28px rgba(212, 245, 239, 0.24);
+}
+
+.breathing-orb.is-hold {
+  transform: scale(1.18);
+  transition: transform 0.8s ease, box-shadow 2s ease;
+  box-shadow:
+    0 0 54px rgba(155, 218, 206, 0.52),
+    inset 0 0 30px rgba(212, 245, 239, 0.28);
+}
+
+.breathing-orb.is-exhale {
+  transform: scale(0.92);
+  transition: transform 6s ease-in-out, box-shadow 6s ease-in-out;
+  box-shadow:
+    0 0 20px rgba(155, 218, 206, 0.16),
+    inset 0 0 14px rgba(183, 236, 228, 0.1);
+}
+
+.sos-sim-chat {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(4, 17, 27, 0.52);
+  border: 1px solid rgba(186, 232, 226, 0.16);
+}
+
+.sos-chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(186, 232, 226, 0.14);
+}
+
+.sos-chat-head strong {
+  color: #f4faf9;
+  font-size: 0.88rem;
+}
+
+.sos-chat-head span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #9bdace;
+}
+
+.sos-chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.sos-bubble {
+  max-width: 88%;
+  padding: 9px 12px;
+  border-radius: 13px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.sos-bubble-outgoing {
+  align-self: flex-end;
+  color: #f4faf9;
+  background: linear-gradient(135deg, rgba(46, 108, 102, 0.88), rgba(29, 77, 79, 0.94));
+  border: 1px solid rgba(167, 221, 211, 0.3);
+  border-bottom-right-radius: 4px;
+}
+
+.sos-bubble-system {
+  align-self: flex-start;
+  color: #cce3e1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(186, 232, 226, 0.14);
+  border-bottom-left-radius: 4px;
+}
+
+.sos-reality-box {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(155, 218, 206, 0.08);
+  border: 1px solid rgba(167, 221, 211, 0.26);
+}
+
+.sos-reality-box ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.sos-reality-box li {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #e6f3f1;
+}
+
+.sos-reality-prompt {
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathing-orb,
+  .breathing-orb.is-inhale,
+  .breathing-orb.is-hold,
+  .breathing-orb.is-exhale {
+    transform: none;
+    transition: none;
+  }
+}
+
+
+/* Micro-polish for SOS sidebar width & Reality Check preset spacing */
+#realityPanel .preset-chips {
+  margin-bottom: 14px;
+}
+
+@media (min-width: 960px) {
+  .urge-page .content-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.sos-pause-tool .breathing-stage {
+  padding: 12px;
+  gap: 10px;
+}
+
+.sos-pause-tool .breathing-orb {
+  width: 112px;
+  height: 112px;
+  margin: 4px 0;
+}

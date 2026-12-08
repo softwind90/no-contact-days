@@ -191,19 +191,43 @@
           </div>
         </article>
 
-        <aside class="mini-tool" id="unsent-message-tool" aria-label="Unsent letter tool">
-          <p class="eyebrow">Unsent letter</p>
-          <h2>Take a 60-second pause</h2>
-          <p>Writing is optional. Nothing here is sent to your ex.</p>
-          <label>
-            <span>Message you are not sending (optional)</span>
-            <textarea id="unsentMessage" maxlength="500" aria-describedby="messagePrivacy" placeholder="Type the message here. Do not send it yet."></textarea>
-          </label>
-          <p id="messagePrivacy">Your message is not saved or sent. It disappears when you refresh or leave this page.</p>
-          <button class="primary-btn" id="startPause" type="button">Start 60-second pause</button>
-          <div class="mini-result" id="pauseStatus" role="status" aria-live="polite">When you are ready, start the timer.</div>
-          <div class="mini-result" id="pauseCountdown" aria-hidden="true" hidden></div>
-          <p>After the pause, decide whether the message is necessary. If it can wait, consider revisiting it tomorrow.</p>
+        <aside class="mini-tool sos-pause-tool" id="unsent-message-tool" aria-label="60-second pause and unsent chat tool">
+          <p class="eyebrow">60-second SOS pause</p>
+          <h2>Breathe &amp; hold the text here</h2>
+          <p>Nothing here is saved or sent to your ex. Let the wave crest before deciding.</p>
+
+          <div class="breathing-stage" id="breathingStage" aria-label="Guided breathing timer">
+            <div class="breathing-orb" id="breathingOrb">
+              <strong id="breathingSeconds">60s</strong>
+              <span id="breathingCue">Ready</span>
+            </div>
+            <button class="primary-btn" id="startPause" type="button">Start 60-second pause</button>
+            <div class="mini-result" id="pauseStatus" role="status" aria-live="polite">Follow the ring: inhale 4s · hold 4s · exhale 6s.</div>
+            <div class="mini-result" id="pauseCountdown" aria-hidden="true" hidden></div>
+          </div>
+
+          <div class="sos-sim-chat" aria-label="Simulated unsent text sandbox">
+            <div class="sos-chat-head">
+              <strong>To: Your Ex</strong>
+              <span>Offline · Never sent</span>
+            </div>
+            <div class="sos-chat-feed" id="sosChatFeed" aria-live="polite">
+              <div class="sos-bubble sos-bubble-system">Type the message you want to send below. It stays trapped right here.</div>
+            </div>
+            <label>
+              <span>Message you are not sending (optional)</span>
+              <textarea id="unsentMessage" maxlength="500" aria-describedby="messagePrivacy" placeholder="Type what you wish you could text..."></textarea>
+            </label>
+            <button class="secondary-btn" id="sendFakeTextBtn" type="button">Send Here (Never Delivered)</button>
+            <p id="messagePrivacy">Your message is not saved or sent. It disappears when you refresh or leave this page.</p>
+          </div>
+
+          <div class="sos-reality-box hidden" id="sosRealityBox" aria-label="Your saved reality checks">
+            <span class="stage-box-label">Remember why you chose space</span>
+            <ul id="sosRealityList"></ul>
+          </div>
+          <p class="sos-reality-prompt" id="sosRealityEmpty">Want your own breakup reasons shown here at 2 AM? <a class="text-link" href="../#top">Add a Reality Check in your tracker</a>.</p>
+
           <a class="text-link" href="../should-i-text-my-ex/">Use the decision checklist</a>
           <a class="text-link" href="../what-to-text-an-ex/">Need wording later? See text examples</a>
         </aside>
@@ -259,29 +283,112 @@
     </footer>
 
     <script src="../analytics.js"></script>
+    <script src="../recovery-insights.js"></script>
     <script>
       const pauseButton = document.querySelector("#startPause");
       const pauseStatus = document.querySelector("#pauseStatus");
       const pauseCountdown = document.querySelector("#pauseCountdown");
+      const breathingOrb = document.querySelector("#breathingOrb");
+      const breathingSeconds = document.querySelector("#breathingSeconds");
+      const breathingCue = document.querySelector("#breathingCue");
+
+      let pauseTimer = null;
+
+      function updateBreathingPhase(elapsedSec) {
+        const cyclePos = elapsedSec % 14; // 4s inhale, 4s hold, 6s exhale
+        breathingOrb.classList.remove("is-inhale", "is-hold", "is-exhale");
+        if (cyclePos < 4) {
+          breathingOrb.classList.add("is-inhale");
+          breathingCue.textContent = "Inhale slowly";
+        } else if (cyclePos < 8) {
+          breathingOrb.classList.add("is-hold");
+          breathingCue.textContent = "Hold softly";
+        } else {
+          breathingOrb.classList.add("is-exhale");
+          breathingCue.textContent = "Exhale completely";
+        }
+      }
+
       pauseButton.addEventListener("click", () => {
-        const end = Date.now() + 60000;
+        if (pauseTimer) clearInterval(pauseTimer);
+        const startMs = Date.now();
+        const end = startMs + 60000;
         pauseButton.disabled = true;
-        pauseStatus.textContent = "Your pause has started. Take a few slow breaths.";
+        pauseStatus.textContent = "Follow the ring. Let the urge peak and pass without texting.";
         pauseCountdown.hidden = false;
+
         function updatePause() {
-          const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+          const now = Date.now();
+          const remaining = Math.max(0, Math.ceil((end - now) / 1000));
+          const elapsed = (now - startMs) / 1000;
+          breathingSeconds.textContent = `${remaining}s`;
           pauseCountdown.textContent = `${remaining} seconds remaining`;
+          updateBreathingPhase(elapsed);
+
           if (remaining === 0) {
-            clearInterval(timer);
+            clearInterval(pauseTimer);
+            pauseTimer = null;
+            breathingOrb.classList.remove("is-inhale", "is-hold", "is-exhale");
+            breathingSeconds.textContent = "Done";
+            breathingCue.textContent = "Steadier";
             pauseCountdown.hidden = true;
-            pauseStatus.textContent = "Your 60-second pause is complete. You can review your message or use the decision checklist.";
+            pauseStatus.textContent = "Your 60-second pause is complete. Notice how your chest feels before deciding anything.";
             pauseButton.disabled = false;
             pauseButton.textContent = "Start another pause";
           }
         }
-        const timer = setInterval(updatePause, 250);
+
+        pauseTimer = setInterval(updatePause, 250);
         updatePause();
       });
+
+      // Ephemeral simulated chat sandbox (nothing saved or transmitted)
+      const sosFeed = document.querySelector("#sosChatFeed");
+      const unsentInput = document.querySelector("#unsentMessage");
+      const sendFakeBtn = document.querySelector("#sendFakeTextBtn");
+      let fakeCount = 0;
+
+      sendFakeBtn?.addEventListener("click", () => {
+        const text = (unsentInput.value || "").trim();
+        if (!text) return;
+        const outgoing = document.createElement("div");
+        outgoing.className = "sos-bubble sos-bubble-outgoing";
+        outgoing.textContent = text;
+        sosFeed.appendChild(outgoing);
+
+        const sys = document.createElement("div");
+        sys.className = "sos-bubble sos-bubble-system";
+        sys.textContent =
+          window.NoContactInsights?.getGroundingReply(fakeCount) ||
+          "Held safely here—never delivered to your ex.";
+        sosFeed.appendChild(sys);
+
+        fakeCount += 1;
+        unsentInput.value = "";
+        sosFeed.scrollTop = sosFeed.scrollHeight;
+      });
+
+      // Load user's saved Reality Checks from local browser tracker (read-only, stays on device)
+      try {
+        const raw = localStorage.getItem("no-contact-days-mvp");
+        const saved = raw ? JSON.parse(raw) : null;
+        const reasons = Array.isArray(saved?.realityChecks) ? saved.realityChecks : [];
+        const box = document.querySelector("#sosRealityBox");
+        const list = document.querySelector("#sosRealityList");
+        const emptyHint = document.querySelector("#sosRealityEmpty");
+        if (reasons.length && box && list) {
+          list.innerHTML = "";
+          reasons.slice(-5).reverse().forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = item.text;
+            list.appendChild(li);
+          });
+          box.classList.remove("hidden");
+          emptyHint?.classList.add("hidden");
+        }
+      } catch {
+        /* Storage is optional. */
+      }
     </script>
     <script src="../pwa.js"></script>
   </body>

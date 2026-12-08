@@ -1,10 +1,11 @@
-const CACHE_VERSION = "no-contact-days-v2";
+const CACHE_VERSION = "no-contact-days-v3";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/styles.css",
   "/date-utils.js",
   "/daily-stages.js",
+  "/recovery-insights.js",
   "/milestone-card.js",
   "/app.js",
   "/analytics.js",

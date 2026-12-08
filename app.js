@@ -16,12 +16,14 @@ const {
 
 const { drawMilestoneCard } = window.NoContactMilestoneCard;
 const { getDailyStage } = window.NoContactDailyStages || {};
+const { buildTrendChartSVG, getGroundingReply, attachHoldAction } = window.NoContactInsights || {};
 
 const defaultState = {
   profile: null,
   checkins: [],
   letters: [],
   vault: [],
+  realityChecks: [],
   resets: [],
   bestStreak: 0
 };
@@ -47,6 +49,7 @@ function loadState() {
       checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
       letters: Array.isArray(parsed.letters) ? parsed.letters : [],
       vault: Array.isArray(parsed.vault) ? parsed.vault : [],
+      realityChecks: Array.isArray(parsed.realityChecks) ? parsed.realityChecks : [],
       resets: Array.isArray(parsed.resets) ? parsed.resets : [],
       bestStreak: Number.isFinite(Number(parsed.bestStreak)) ? Math.max(0, Number(parsed.bestStreak)) : 0
     };
@@ -147,7 +150,9 @@ function render() {
   renderDailyStage(noContactDays);
   renderCalendar();
   renderLetters();
+  renderRealityChecks();
   renderVault();
+  renderTrendChart();
   renderTimeline();
   updateShareText();
   drawShareCard();
@@ -301,38 +306,93 @@ function showCalendarDayDetail(iso) {
 
 function renderLetters() {
   const today = todayISO();
-  $("#lettersList").innerHTML = state.letters.length
-    ? state.letters
+  const recipientEl = $("#chatRecipientName");
+  if (recipientEl) {
+    recipientEl.textContent = (state.profile?.personName || "").trim() || "Someone";
+  }
+
+  const stream = $("#lettersList");
+  if (!state.letters.length) {
+    stream.innerHTML = `
+      <div class="sim-bubble sim-bubble-system">
+        <p>Write the message you wish you could text them. It stays trapped right here in your browser—never delivered.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const itemsHtml = state.letters
+    .map((item, originalIndex) => {
+      const daysLeft = item.openAt ? calendarDaysBetween(today, item.openAt) : 0;
+      const isLocked = Boolean(item.openAt && daysLeft > 0 && !item.unlockedEarly);
+      const statusLabel = item.openAt
+        ? isLocked
+          ? `Sealed until ${formatDate(item.openAt)} · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
+          : item.unlockedEarly
+            ? `Opened early · Not sent`
+            : `Unlocked ${formatDate(item.openAt)} · Not sent`
+        : "Held safely · Not sent";
+
+      const bodyHtml = isLocked
+        ? `<p class="sealed-letter-note">Locked away until ${formatDate(item.openAt)} so you can read it with distance.</p>
+           <button class="text-action-btn" type="button" data-unlock-letter="${originalIndex}">Open early</button>`
+        : `<p>${escapeHTML(item.text)}</p>`;
+
+      return `
+        <article class="sim-bubble sim-bubble-outgoing">
+          ${bodyHtml}
+          <div class="sim-bubble-meta">
+            <span>${formatDate(item.date)} · ${statusLabel}</span>
+            <button class="item-delete-btn" type="button" data-delete-letter="${originalIndex}" aria-label="Delete unsent message">Delete</button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  const replyText =
+    typeof getGroundingReply === "function"
+      ? getGroundingReply(state.letters.length - 1)
+      : "Held safely on this device. Nothing was sent.";
+
+  stream.innerHTML =
+    itemsHtml +
+    `<div class="sim-bubble sim-bubble-system"><p>${escapeHTML(replyText)}</p></div>`;
+  stream.scrollTop = stream.scrollHeight;
+}
+
+function renderRealityChecks() {
+  const list = $("#realityList");
+  if (!list) return;
+  const items = Array.isArray(state.realityChecks) ? state.realityChecks : [];
+  list.innerHTML = items.length
+    ? items
         .map((item, originalIndex) => ({ item, originalIndex }))
         .reverse()
-        .map(({ item, originalIndex }) => {
-          const daysLeft = item.openAt ? calendarDaysBetween(today, item.openAt) : 0;
-          const isLocked = Boolean(item.openAt && daysLeft > 0 && !item.unlockedEarly);
-          const statusLabel = item.openAt
-            ? isLocked
-              ? `Sealed until ${formatDate(item.openAt)} · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
-              : item.unlockedEarly
-                ? `Opened early (scheduled ${formatDate(item.openAt)})`
-                : `Unlocked on ${formatDate(item.openAt)}`
-            : "Sealed";
-
-          const bodyHtml = isLocked
-            ? `<p class="sealed-letter-note">This letter is resting until ${formatDate(item.openAt)} so you can read it with more distance.</p>
-               <button class="text-action-btn" type="button" data-unlock-letter="${originalIndex}">Open early</button>`
-            : `<p>${escapeHTML(item.text)}</p>`;
-
-          return `
-            <article class="list-item">
-              <div class="list-item-head">
-                <span>${formatDate(item.date)} · ${statusLabel}</span>
-                <button class="item-delete-btn" type="button" data-delete-letter="${originalIndex}" aria-label="Delete unsent letter">Delete</button>
-              </div>
-              ${bodyHtml}
-            </article>
-          `;
-        })
+        .map(
+          ({ item, originalIndex }) => `
+          <article class="list-item reality-item">
+            <div class="list-item-head">
+              <span>Saved ${formatDate(item.date)} · Reality check</span>
+              <button class="item-delete-btn" type="button" data-delete-reality="${originalIndex}" aria-label="Delete reality check">Delete</button>
+            </div>
+            <p>${escapeHTML(item.text)}</p>
+          </article>
+        `
+        )
         .join("")
-    : `<article class="list-item"><p>No unsent letters yet.</p></article>`;
+    : `<article class="list-item"><p>No reality checks saved yet. Add 2–3 honest reasons it ended so your future self has them during late-night urges.</p></article>`;
+}
+
+function renderTrendChart() {
+  const mount = $("#trendChartMount");
+  const summaryEl = $("#trendSummary");
+  if (!mount || !summaryEl || typeof buildTrendChartSVG !== "function") return;
+  const result = buildTrendChartSVG(state.checkins, formatDate);
+  summaryEl.textContent = result.summary;
+  mount.innerHTML = result.hasChart
+    ? result.svg
+    : `<div class="trend-empty-placeholder">Your missing-level line chart will appear here once you log two different days.</div>`;
 }
 
 function renderVault() {
@@ -516,25 +576,78 @@ $("#missLevel").addEventListener("input", (event) => {
   $("#missValue").textContent = event.target.value;
 });
 
-$("#letterForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const submitter = event.submitter;
-  const form = new FormData(event.currentTarget);
-  const text = form.get("letter").trim();
-  if (!text) return;
+function saveUnsentLetter(mode = "seal") {
+  const input = $("#letterInput");
+  const hint = $("#letterHoldHint");
+  const text = (input?.value || "").trim();
+  if (!text) {
+    if (hint) hint.textContent = "Type at least one honest sentence before holding or sending.";
+    return;
+  }
   const today = todayISO();
   state.letters.push({
     date: today,
     text,
-    openAt: submitter?.dataset?.mode === "later" ? addDaysISO(today, 30) : "",
+    openAt: mode === "later" ? addDaysISO(today, 30) : "",
     unlockedEarly: false
+  });
+  $("#letterForm").reset();
+  if (hint) {
+    hint.textContent =
+      mode === "later"
+        ? `Sealed for 30 days (unlocks ${formatDate(addDaysISO(today, 30))}).`
+        : "Held privately on this device—never sent.";
+  }
+  saveState();
+  window.trackEvent?.("unsent_letter_saved", { mode });
+  render();
+}
+
+$("#letterForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  saveUnsentLetter("seal");
+});
+
+if (typeof attachHoldAction === "function") {
+  attachHoldAction($("#holdSealLetterBtn"), {
+    durationMs: 1800,
+    onComplete: () => saveUnsentLetter("later")
+  });
+}
+
+$$("[data-reality-preset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const input = $("#realityInput");
+    if (!input) return;
+    input.value = btn.dataset.realityPreset;
+    input.focus();
+  });
+});
+
+$("#realityForm")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = $("#realityInput");
+  const text = (input?.value || "").trim();
+  if (!text) return;
+  state.realityChecks = Array.isArray(state.realityChecks) ? state.realityChecks : [];
+  state.realityChecks.push({
+    date: todayISO(),
+    text
   });
   event.currentTarget.reset();
   saveState();
-  window.trackEvent?.("unsent_letter_saved", {
-    mode: submitter?.dataset?.mode
-  });
-  render();
+  renderRealityChecks();
+});
+
+$("#realityList")?.addEventListener("click", (event) => {
+  const deleteBtn = event.target.closest("[data-delete-reality]");
+  if (!deleteBtn) return;
+  const idx = Number(deleteBtn.dataset.deleteReality);
+  if (!Number.isInteger(idx) || !state.realityChecks[idx]) return;
+  if (!confirm("Delete this reality check note?")) return;
+  state.realityChecks.splice(idx, 1);
+  saveState();
+  renderRealityChecks();
 });
 
 $("#lettersList").addEventListener("click", (event) => {
@@ -637,10 +750,11 @@ $("#cancelStreakResetBtn")?.addEventListener("click", () => {
   $("#streakResetPanel")?.classList.add("hidden");
 });
 
-$("#streakResetForm")?.addEventListener("submit", (event) => {
-  event.preventDefault();
+function commitCleanStreakReset() {
   if (!state.profile) return;
-  const form = new FormData(event.currentTarget);
+  const formEl = $("#streakResetForm");
+  if (!formEl) return;
+  const form = new FormData(formEl);
   const newLastContactDate = normalizeDateInput(form.get("newLastContactDate"));
   const trigger = String(form.get("trigger") || "").trim();
   const errorEl = $("#streakResetError");
@@ -669,11 +783,22 @@ $("#streakResetForm")?.addEventListener("submit", (event) => {
   state.profile.lastContactDate = newLastContactDate;
   viewedStageDay = null;
   saveState();
-  event.currentTarget.reset();
+  formEl.reset();
   $("#streakResetPanel").classList.add("hidden");
   window.trackEvent?.("streak_reset_saved");
   render();
+}
+
+$("#streakResetForm")?.addEventListener("submit", (event) => {
+  event.preventDefault();
 });
+
+if (typeof attachHoldAction === "function") {
+  attachHoldAction($("#holdConfirmResetBtn"), {
+    durationMs: 1800,
+    onComplete: commitCleanStreakReset
+  });
+}
 
 // Local JSON export & import backup
 $("#exportBackupBtn")?.addEventListener("click", () => {
@@ -722,6 +847,7 @@ $("#importBackupInput")?.addEventListener("change", async (event) => {
       checkins: Array.isArray(candidate.checkins) ? candidate.checkins : [],
       letters: Array.isArray(candidate.letters) ? candidate.letters : [],
       vault: Array.isArray(candidate.vault) ? candidate.vault : [],
+      realityChecks: Array.isArray(candidate.realityChecks) ? candidate.realityChecks : [],
       resets: Array.isArray(candidate.resets) ? candidate.resets : [],
       bestStreak: Number.isFinite(Number(candidate.bestStreak)) ? Math.max(0, Number(candidate.bestStreak)) : 0
     };
