@@ -4135,3 +4135,52 @@ body:not(.home-page) .sos-pause-tool .text-link {
   height: 112px;
   margin: 4px 0;
 }
+
+/* Keep streak changes separate from deleting the local tracker. */
+.streak-reset-action {
+  display: grid;
+  gap: 6px;
+  max-width: 240px;
+}
+
+.streak-reset-action span {
+  color: var(--dream-muted, var(--muted));
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.data-settings {
+  margin: 24px 0 16px;
+  padding: 18px;
+  border: 1px solid var(--dream-line, var(--line));
+  border-radius: 18px;
+  scroll-margin-top: 100px;
+}
+
+.data-settings summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.data-settings-body p {
+  max-width: 65ch;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .home-page .topbar h1 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .home-page .topbar {
+    gap: 12px;
+    padding-top: 12px;
+    margin-bottom: 12px;
+  }
+
+  .home-page .dashboard-subtitle {
+    margin-top: 8px;
+    font-size: 0.875rem;
+  }
+}

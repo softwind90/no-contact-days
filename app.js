@@ -937,7 +937,7 @@ $("#stageTodayBtn")?.addEventListener("click", () => {
 });
 
 $("#resetBtn").addEventListener("click", () => {
-  const confirmed = confirm("Start over? This will clear all tracker data stored in this browser.");
+  const confirmed = confirm("Clear all tracker data? This removes your profile, check-ins, unsent messages, memories, and streak history, plus the saved calculator date in this browser. Export a backup first if you want to keep a copy.");
   if (!confirmed) return;
   state = { ...defaultState };
   viewedStageDay = null;
