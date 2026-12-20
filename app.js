@@ -559,6 +559,7 @@ $("#checkinForm").addEventListener("submit", (event) => {
     urge: form.get("urge") === "on",
     note: form.get("note").trim()
   };
+  const isFirstToday = existingIndex < 0;
   if (existingIndex >= 0) state.checkins[existingIndex] = item;
   else state.checkins.push(item);
   saveState();
@@ -569,6 +570,9 @@ $("#checkinForm").addEventListener("submit", (event) => {
     urge: item.urge,
     missLevel: item.missLevel
   });
+  if (isFirstToday) {
+    window.trackEvent?.("daily_checkin_first_saved");
+  }
   render();
 });
 

@@ -13,7 +13,14 @@ Enhanced Measurement was disabled in the matching web stream on October 22, 2026
 
 ## Events
 
-Allowed names: `tracker_created`, `daily_checkin_saved`, `no_contact_days_calculated`, `mini_no_contact_calculated`, `mini_breakup_days_calculated`, `no_contact_date_saved`, `no_contact_length_completed`, `ex_message_check_completed`, `milestone_card_downloaded`, `free_tracker_link_copied`, `free_tool_shared`, `streak_reset_saved`, `backup_exported`, and `pwa_installed`. No caller properties are forwarded, and private journaling actions (such as unsent letters or memory vault entries) remain excluded. Repeated check-in saves are events, not necessarily distinct user-days; count distinct users/dates when analyzing frequency.
+Allowed names: `tracker_created`, `daily_checkin_saved`, `daily_checkin_first_saved`, `no_contact_days_calculated`, `mini_no_contact_calculated`, `mini_breakup_days_calculated`, `no_contact_date_saved`, `no_contact_length_completed`, `ex_message_check_completed`, `milestone_card_downloaded`, `free_tracker_link_copied`, `free_tool_shared`, `streak_reset_saved`, `backup_exported`, `pwa_installed`, `pwa_prompt_shown`, `pwa_install_confirmed`, `pwa_standalone_opened`, and `pwa_ios_hint_shown`. No caller properties are forwarded, and private journaling actions (such as unsent letters or memory vault entries) remain excluded.
+
+Event semantics added on December 20, 2026 (while preserving all legacy event definitions):
+- `daily_checkin_first_saved`: fires only when a check-in is newly added for the current local calendar date (same-day edits still fire `daily_checkin_saved` but do not re-fire `daily_checkin_first_saved`).
+- `pwa_prompt_shown`: fires once per page load when the interactive `beforeinstallprompt` install banner becomes visible (excludes iOS manual Safari hints).
+- `pwa_ios_hint_shown`: fires separately when the iOS Safari "Add to Home Screen" hint banner is displayed; does not imply installation completed.
+- `pwa_install_confirmed`: fires on the browser `appinstalled` event (analyzed separately from prompt acceptance `pwa_installed`; do not sum them).
+- `pwa_standalone_opened`: fires when the site opens in standalone PWA display mode, deduplicated per browser session and excluding page reloads.
 
 The implementation replaces the old local analytics event logger; it does not delete tracker data or an existing legacy local event history. Referrers are reduced to their origin. URL sanitization also removes campaign parameters, so campaign attribution is deliberately limited in this first version.
 

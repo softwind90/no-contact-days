@@ -3,12 +3,14 @@
   const key = "no-contact-days-analytics-consent-v1";
   const hosts = new Set(["www.thenocontacttracker.com", "thenocontacttracker.com"]);
   const events = new Set([
-    "tracker_created", "daily_checkin_saved", "no_contact_days_calculated",
-    "mini_no_contact_calculated", "mini_breakup_days_calculated",
-    "no_contact_date_saved", "no_contact_length_completed",
-    "ex_message_check_completed", "milestone_card_downloaded",
-    "free_tracker_link_copied", "free_tool_shared",
-    "streak_reset_saved", "backup_exported", "pwa_installed"
+    "tracker_created", "daily_checkin_saved", "daily_checkin_first_saved",
+    "no_contact_days_calculated", "mini_no_contact_calculated",
+    "mini_breakup_days_calculated", "no_contact_date_saved",
+    "no_contact_length_completed", "ex_message_check_completed",
+    "milestone_card_downloaded", "free_tracker_link_copied",
+    "free_tool_shared", "streak_reset_saved", "backup_exported",
+    "pwa_installed", "pwa_prompt_shown", "pwa_install_confirmed",
+    "pwa_standalone_opened", "pwa_ios_hint_shown"
   ]);
   let enabled = false;
   let loaded = false;

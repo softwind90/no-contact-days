@@ -93,3 +93,127 @@ test('withdrawal or storage clear in another tab disables this tab', () => {
     assert.equal(s.reloads(), 0);
   }
 });
+
+test('same-day twice and next-day once check-in emits 3 daily_checkin_saved and 2 daily_checkin_first_saved', () => {
+  const s = setup({ choice: 'granted' });
+  const appSource = fs.readFileSync(require('node:path').join(__dirname, '../app.js'), 'utf8');
+  assert.match(appSource, /const isFirstToday = existingIndex < 0;/);
+  assert.match(appSource, /if \(isFirstToday\) \{\s*window\.trackEvent\?\.\("daily_checkin_first_saved"\);/);
+
+  const checkins = [];
+  function simulateCheckinSave(date) {
+    const existingIndex = checkins.findIndex((item) => item.date === date);
+    const isFirstToday = existingIndex < 0;
+    const item = { date, missLevel: 4, urge: false, note: 'private' };
+    if (existingIndex >= 0) checkins[existingIndex] = item;
+    else checkins.push(item);
+    s.window.trackEvent('daily_checkin_saved', { urge: item.urge, missLevel: item.missLevel });
+    if (isFirstToday) s.window.trackEvent('daily_checkin_first_saved');
+  }
+
+  simulateCheckinSave('2026-12-20');
+  simulateCheckinSave('2026-12-20');
+  simulateCheckinSave('2026-12-21');
+
+  const events = Array.from(s.commands().filter((c) => c[0] === 'event'), (c) => c[1]);
+  assert.equal(events.filter((e) => e === 'daily_checkin_saved').length, 3);
+  assert.equal(events.filter((e) => e === 'daily_checkin_first_saved').length, 2);
+  assert.deepEqual(events, [
+    'daily_checkin_saved',
+    'daily_checkin_first_saved',
+    'daily_checkin_saved',
+    'daily_checkin_saved',
+    'daily_checkin_first_saved'
+  ]);
+});
+
+function runPwa({
+  analytics = setup({ choice: 'granted' }),
+  standalone = false,
+  navType = 'navigate',
+  userAgent = 'Mozilla/5.0 Chrome/120.0',
+  hasBanner = true,
+  sessionStore = {}
+} = {}) {
+  const pwaSource = fs.readFileSync(require('node:path').join(__dirname, '../pwa.js'), 'utf8');
+  const winListeners = {};
+  const classSet = (initial = ['hidden']) => {
+    const set = new Set(initial);
+    return { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c) };
+  };
+  const installBtn = { classList: classSet(['hidden']), listeners: {}, addEventListener(n, fn) { this.listeners[n] = fn; } };
+  const dismissBtn = { listeners: {}, addEventListener(n, fn) { this.listeners[n] = fn; } };
+  const messageEl = { textContent: '' };
+  const banner = {
+    classList: classSet(['hidden']),
+    querySelector(sel) {
+      if (sel === '#installPwaMessage') return messageEl;
+      if (sel === '#installPwaBtn') return installBtn;
+      if (sel === '#dismissPwaBtn') return dismissBtn;
+      return null;
+    }
+  };
+  const localStore = {};
+  const pwaWindow = {
+    trackEvent: analytics.window.trackEvent,
+    addEventListener(name, fn) { winListeners[name] = fn; },
+    matchMedia: () => ({ matches: standalone }),
+    navigator: { standalone, userAgent }
+  };
+  vm.runInNewContext(pwaSource, {
+    window: pwaWindow,
+    navigator: pwaWindow.navigator,
+    document: { querySelector: (sel) => (hasBanner && sel === '#installPwaBanner' ? banner : null) },
+    location: { protocol: 'https:', hostname: 'www.thenocontacttracker.com' },
+    localStorage: {
+      getItem: (k) => (k in localStore ? localStore[k] : null),
+      setItem: (k, v) => { localStore[k] = String(v); }
+    },
+    sessionStorage: {
+      getItem: (k) => (k in sessionStore ? sessionStore[k] : null),
+      setItem: (k, v) => { sessionStore[k] = String(v); }
+    },
+    performance: { getEntriesByType: () => [{ type: navType }] }
+  });
+  return { analytics, winListeners, installBtn, banner, sessionStore };
+}
+
+test('pwa events: prompt dedupe, accept vs cancel, install confirmed, iOS hint, standalone dedupe & consent withdrawal', async () => {
+  // 1. Prompt shown (deduped), cancel does not fire pwa_installed, accept fires pwa_installed, appinstalled fires pwa_install_confirmed
+  const a1 = setup({ choice: 'granted' });
+  const r1 = runPwa({ analytics: a1 });
+  const cancelPrompt = { preventDefault() {}, prompt() {}, userChoice: Promise.resolve({ outcome: 'dismissed' }) };
+  r1.winListeners.beforeinstallprompt(cancelPrompt);
+  r1.winListeners.beforeinstallprompt(cancelPrompt); // duplicate on same page
+  await r1.installBtn.listeners.click();
+  const acceptPrompt = { preventDefault() {}, prompt() {}, userChoice: Promise.resolve({ outcome: 'accepted' }) };
+  r1.winListeners.beforeinstallprompt(acceptPrompt);
+  await r1.installBtn.listeners.click();
+  r1.winListeners.appinstalled();
+  const events1 = Array.from(a1.commands().filter((c) => c[0] === 'event'), (c) => c[1]);
+  assert.deepEqual(events1, ['pwa_prompt_shown', 'pwa_installed', 'pwa_install_confirmed']);
+
+  // 2. iOS Safari manual hint emits only pwa_ios_hint_shown (never pwa_prompt_shown or pwa_installed)
+  const a2 = setup({ choice: 'granted' });
+  runPwa({ analytics: a2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1' });
+  const events2 = Array.from(a2.commands().filter((c) => c[0] === 'event'), (c) => c[1]);
+  assert.deepEqual(events2, ['pwa_ios_hint_shown']);
+
+  // 3. Standalone open fires once per session (even without banner) and skips reloads
+  const a3 = setup({ choice: 'granted' });
+  const sharedSession = {};
+  runPwa({ analytics: a3, standalone: true, hasBanner: false, navType: 'reload', sessionStore: sharedSession });
+  assert.equal(a3.commands().filter((c) => c[0] === 'event').length, 0);
+  runPwa({ analytics: a3, standalone: true, hasBanner: false, navType: 'navigate', sessionStore: sharedSession });
+  runPwa({ analytics: a3, standalone: true, hasBanner: false, navType: 'navigate', sessionStore: sharedSession });
+  const events3 = Array.from(a3.commands().filter((c) => c[0] === 'event'), (c) => c[1]);
+  assert.deepEqual(events3, ['pwa_standalone_opened']);
+
+  // 4. Consent withdrawal blocks subsequent PWA events
+  const a4 = setup({ choice: 'granted' });
+  const r4 = runPwa({ analytics: a4 });
+  a4.choose('denied');
+  r4.winListeners.beforeinstallprompt({ preventDefault() {} });
+  r4.winListeners.appinstalled();
+  assert.equal(a4.commands().filter((c) => c[0] === 'event').length, 0);
+});

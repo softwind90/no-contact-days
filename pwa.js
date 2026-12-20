@@ -1,8 +1,12 @@
 (() => {
   const DISMISS_KEY = "no-contact-pwa-dismissed-v1";
+  const STANDALONE_SESSION_KEY = "no-contact-pwa-standalone-reported-v1";
 
   if ("serviceWorker" in navigator) {
-    const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    const isSecure =
+      location.protocol === "https:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1";
     if (isSecure) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("/sw.js").catch(() => {
@@ -12,12 +16,36 @@
     }
   }
 
-  const banner = document.querySelector("#installPwaBanner");
-  if (!banner) return;
-
   const isStandalone =
     window.matchMedia?.("(display-mode: standalone)")?.matches ||
     window.navigator.standalone === true;
+
+  if (isStandalone) {
+    let alreadyReported = false;
+    try {
+      alreadyReported = sessionStorage.getItem(STANDALONE_SESSION_KEY) === "1";
+    } catch {
+      alreadyReported = false;
+    }
+    let isReload = false;
+    try {
+      const navEntry = performance.getEntriesByType?.("navigation")?.[0];
+      isReload = navEntry?.type === "reload";
+    } catch {
+      isReload = false;
+    }
+    if (!alreadyReported && !isReload) {
+      try {
+        sessionStorage.setItem(STANDALONE_SESSION_KEY, "1");
+      } catch {
+        /* Storage is optional. */
+      }
+      window.trackEvent?.("pwa_standalone_opened");
+    }
+  }
+
+  const banner = document.querySelector("#installPwaBanner");
+  if (!banner) return;
 
   let dismissed = false;
   try {
@@ -32,6 +60,7 @@
   const installBtn = banner.querySelector("#installPwaBtn");
   const dismissBtn = banner.querySelector("#dismissPwaBtn");
   let deferredPrompt = null;
+  let promptShownTracked = false;
 
   function dismissBanner() {
     banner.classList.add("hidden");
@@ -52,6 +81,10 @@
     }
     installBtn?.classList.remove("hidden");
     banner.classList.remove("hidden");
+    if (!promptShownTracked) {
+      promptShownTracked = true;
+      window.trackEvent?.("pwa_prompt_shown");
+    }
   });
 
   installBtn?.addEventListener("click", async () => {
@@ -71,6 +104,7 @@
 
   window.addEventListener("appinstalled", () => {
     banner.classList.add("hidden");
+    window.trackEvent?.("pwa_install_confirmed");
   });
 
   // Gentle iOS Safari home-screen hint (since iOS does not fire beforeinstallprompt)
@@ -83,5 +117,6 @@
     }
     installBtn?.classList.add("hidden");
     banner.classList.remove("hidden");
+    window.trackEvent?.("pwa_ios_hint_shown");
   }
 })();
