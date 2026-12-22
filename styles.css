@@ -1114,13 +1114,13 @@ select:focus {
 }
 
 .content-shell {
-  width: min(980px, calc(100% - 32px));
+  width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
   padding: 34px 0 56px;
 }
 
 .calculator-shell {
-  width: min(1120px, calc(100% - 32px));
+  width: min(1180px, calc(100% - 32px));
 }
 
 .breadcrumbs {
@@ -1159,8 +1159,8 @@ select:focus {
 
 .content-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+  gap: 24px;
   align-items: start;
 }
 
@@ -4295,4 +4295,205 @@ body:not(.home-page) .sos-pause-tool .text-link {
   color: #496664;
   font-size: 0.88rem;
   line-height: 1.5;
+}
+
+/* --- Visual Cohesion, Prominent Tool Zones & Micro-Interactions (2026-12-22) --- */
+
+/* 1. Make homepage setup tool card pop with deeper contrast & luminous teal top accent */
+.home-page .intro-panel {
+  gap: 48px;
+}
+
+.home-page .setup-form {
+  background: linear-gradient(155deg, rgba(11, 37, 54, 0.84), rgba(16, 48, 66, 0.78));
+  border: 1px solid rgba(167, 221, 211, 0.44);
+  border-top: 3px solid #9bd9cf;
+  box-shadow:
+    0 34px 90px rgba(2, 13, 23, 0.46),
+    0 0 44px rgba(130, 194, 184, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* 2. Subpage semantic contrast: Dark Moonlit Glass for Sticky Tool Zone, Soft Mist Paper for Reading */
+body:not(.home-page) .article-body,
+body:not(.home-page) .related-guides,
+body:not(.home-page) .guide-panel {
+  border-top: 2px solid rgba(130, 194, 184, 0.52);
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) {
+  position: sticky;
+  top: 88px;
+  color: #eef7f6;
+  background: linear-gradient(155deg, rgba(13, 41, 58, 0.94), rgba(7, 24, 37, 0.96));
+  border: 1px solid rgba(159, 217, 208, 0.34);
+  border-top: 3px solid #9bd9cf;
+  border-radius: 12px;
+  box-shadow:
+    0 26px 68px rgba(2, 13, 23, 0.42),
+    0 0 34px rgba(130, 194, 184, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) h2,
+body:not(.home-page) .mini-tool:not(.calculator-tool) strong {
+  color: #f6fbfa;
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) p,
+body:not(.home-page) .mini-tool:not(.calculator-tool) label,
+body:not(.home-page) .mini-tool:not(.calculator-tool) .checkbox-row span {
+  color: #cfe3e1;
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) input[type="text"],
+body:not(.home-page) .mini-tool:not(.calculator-tool) input[type="date"],
+body:not(.home-page) .mini-tool:not(.calculator-tool) textarea,
+body:not(.home-page) .mini-tool:not(.calculator-tool) select {
+  color: #f6fbfa;
+  background: rgba(6, 20, 31, 0.62);
+  border-color: rgba(167, 221, 211, 0.34);
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) input::placeholder,
+body:not(.home-page) .mini-tool:not(.calculator-tool) textarea::placeholder {
+  color: rgba(207, 227, 225, 0.56);
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) .mini-result {
+  color: #dff2ef;
+  background: rgba(155, 217, 207, 0.1);
+  border-color: rgba(155, 217, 207, 0.24);
+  border-left: 3px solid #9bd9cf;
+  box-shadow: none;
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) .secondary-btn,
+body:not(.home-page) .mini-tool:not(.calculator-tool) .chip-btn {
+  color: #e6f4f2;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(190, 230, 224, 0.28);
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) .secondary-btn:hover,
+body:not(.home-page) .mini-tool:not(.calculator-tool) .chip-btn:hover {
+  color: #ffffff;
+  background: rgba(155, 217, 207, 0.18);
+  border-color: rgba(155, 217, 207, 0.56);
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) .text-link {
+  color: #a6e3d9;
+}
+
+body:not(.home-page) .mini-tool:not(.calculator-tool) .text-link:hover {
+  color: #ffffff;
+}
+
+/* Highlight interactive checkers inside articles */
+body:not(.home-page) .message-checker {
+  border-left: 4px solid #1c5b53;
+  box-shadow: 0 12px 30px rgba(15, 48, 44, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* 3. Refined, LCP-safe Micro-Interactions */
+@keyframes panel-glide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes micro-pop {
+  0% {
+    transform: scale(0.95);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tab-panel:not(.hidden) {
+  animation: panel-glide 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.primary-btn {
+  transition:
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 170ms ease,
+    filter 170ms ease;
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(89, 177, 163, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.58);
+  filter: brightness(1.03);
+}
+
+.primary-btn:active,
+.secondary-btn:active,
+.ghost-btn:active,
+.chip-btn:active,
+.template-filter-btn:active,
+.template-copy-btn:active {
+  transform: translateY(0) scale(0.975);
+}
+
+.template-card {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.template-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(28, 91, 83, 0.34);
+  box-shadow: 0 10px 26px rgba(15, 48, 44, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.template-copy-btn.is-copied {
+  animation: micro-pop 220ms ease;
+}
+
+body:not(.home-page) .faq-list details {
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+body:not(.home-page) .faq-list details[open] {
+  border-color: rgba(47, 111, 102, 0.34);
+  background: rgba(249, 252, 251, 0.94);
+}
+
+@media (max-width: 900px) {
+  body:not(.home-page) .mini-tool:not(.calculator-tool) {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-panel:not(.hidden),
+  .template-copy-btn.is-copied,
+  body:not(.home-page) .article-hero,
+  .home-page .setup-form {
+    animation: none !important;
+  }
+
+  .primary-btn,
+  .secondary-btn,
+  .ghost-btn,
+  .tab,
+  .template-card,
+  .tool-card,
+  .topic-hub,
+  .step-card {
+    transition: none !important;
+  }
 }
