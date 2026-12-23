@@ -122,14 +122,22 @@ function render() {
   const upcomingMilestone = milestoneDays.find((day) => day > noContactDays);
   const bestStreak = Math.max(noContactDays, state.bestStreak || 0);
 
-  $("#noContactHeadline").textContent = noContactDays;
+  if ($("#noContactHeadline")) $("#noContactHeadline").textContent = noContactDays;
   $("#heroNoContactDays").textContent = noContactDays;
   $("#lastContactDisplay").textContent = formatDate(counterStartDate);
   $("#personContext").textContent = personName ? ` with ${personName}` : "";
   $("#daysApart").textContent = apartDays;
   $("#togetherDays").textContent = togetherDays ? `${togetherDays} days` : "Not set";
+  const togetherStatItem = $("#togetherStatItem");
+  if (togetherStatItem) {
+    togetherStatItem.classList.toggle("hidden", !togetherDays);
+  }
   $("#checkinCount").textContent = state.checkins.length;
   $("#vaultCount").textContent = state.vault.length;
+  const resetInput = $("#resetStreakDate");
+  if (resetInput && !resetInput.value) {
+    resetInput.value = todayISO();
+  }
   $("#heroMessage").textContent =
     state.profile.vow || "You do not have to feel healed today. You only have to stay close to yourself.";
   $("#nextMilestone").textContent = upcomingMilestone
@@ -178,6 +186,8 @@ function renderDailyStage(currentNoContactDays) {
   $("#dailyStageTitle").textContent = `Day ${displayDay} — ${stage.title}`;
   $("#dailyStageHappening").textContent = stage.happening;
   $("#dailyStageAction").textContent = stage.microAction;
+  const actionPreview = $("#dailyStageActionPreview");
+  if (actionPreview) actionPreview.textContent = stage.microAction;
   $("#dailyStageReminder").textContent = `“${stage.reminder}”`;
 
   const guideLink = $("#dailyStageGuideLink");
@@ -788,7 +798,9 @@ function commitCleanStreakReset() {
   viewedStageDay = null;
   saveState();
   formEl.reset();
-  $("#streakResetPanel").classList.add("hidden");
+  if ($("#resetStreakDate")) $("#resetStreakDate").value = todayISO();
+  const statusEl = $("#streakResetError");
+  if (statusEl) statusEl.textContent = "Clean reset saved. Your past check-ins, letters, and longest streak were kept.";
   window.trackEvent?.("streak_reset_saved");
   render();
 }
@@ -869,25 +881,48 @@ $("#importBackupInput")?.addEventListener("change", async (event) => {
   }
 });
 
-$$(".tab").forEach((button) => {
-  button.addEventListener("click", () => {
-    $$(".tab").forEach((tab) => tab.classList.toggle("active", tab === button));
-    $$(".tab-panel").forEach((panel) => panel.classList.add("hidden"));
-    $(`#${button.dataset.tab}Panel`).classList.remove("hidden");
-    if (button.dataset.tab === "share") drawShareCard();
-    if (button.dataset.tab === "calendar") renderCalendar();
-  });
-});
-
 function openTrackerTab(tabName) {
   const button = $(`.tab[data-tab="${tabName}"]`);
-  if (!button) return;
-  button.click();
-  $(".tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  const panel = $(`#${tabName}Panel`);
+  if (!button || !panel) return;
+  $$(".tab").forEach((tab) => tab.classList.toggle("active", tab === button));
+  $$(".tab-panel").forEach((p) => p.classList.add("hidden"));
+  panel.classList.remove("hidden");
+  $$("[data-mobile-tab]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.mobileTab === tabName);
+  });
+  const drawer = $("#mobileToolsDrawer");
+  const toggleBtn = $("#toggleMobileToolsBtn");
+  if (drawer && !drawer.classList.contains("hidden")) {
+    drawer.classList.add("hidden");
+    toggleBtn?.setAttribute("aria-expanded", "false");
+  }
+  if (tabName === "share") drawShareCard();
+  if (tabName === "calendar") renderCalendar();
+  if (tabName === "settings") {
+    const resetInput = $("#resetStreakDate");
+    if (resetInput) resetInput.value = todayISO();
+  }
 }
 
-$("#checkinShortcut").addEventListener("click", () => openTrackerTab("today"));
-$("#progressShortcut").addEventListener("click", () => openTrackerTab("calendar"));
+$$(".tab").forEach((button) => {
+  button.addEventListener("click", () => openTrackerTab(button.dataset.tab));
+});
+
+$$("[data-mobile-tab]").forEach((button) => {
+  button.addEventListener("click", () => openTrackerTab(button.dataset.mobileTab));
+});
+
+$("#toggleMobileToolsBtn")?.addEventListener("click", () => {
+  const drawer = $("#mobileToolsDrawer");
+  const btn = $("#toggleMobileToolsBtn");
+  if (!drawer || !btn) return;
+  const isOpen = !drawer.classList.toggle("hidden");
+  btn.setAttribute("aria-expanded", String(isOpen));
+});
+
+$("#checkinShortcut")?.addEventListener("click", () => openTrackerTab("today"));
+$("#progressShortcut")?.addEventListener("click", () => openTrackerTab("calendar"));
 
 $("#shareText").addEventListener("input", () => {
   shareTextDirty = true;

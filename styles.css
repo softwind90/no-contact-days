@@ -4497,3 +4497,570 @@ body:not(.home-page) .faq-list details[open] {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   No Contact Days 2.0 — Unified Nav, Mobile App Bar, Workspace & SOS Console
+   ========================================================================== */
+
+/* 1. Unified Desktop Topbar + Always-Visible Coral SOS Pill */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-header .site-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  margin-right: 12px;
+}
+
+.site-header .site-nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgba(235, 246, 245, 0.86);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.site-header .site-nav a:hover {
+  color: #ffffff;
+  background: rgba(166, 227, 217, 0.14);
+}
+
+.site-header .site-nav a[aria-current="page"] {
+  color: #08241f;
+  background: rgba(166, 227, 217, 0.92);
+}
+
+.nav-sos-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: linear-gradient(105deg, #f5cfc5, #ebafa0);
+  color: #261212;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(242, 196, 184, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.nav-sos-btn:hover {
+  color: #1a0b0b;
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 30px rgba(242, 196, 184, 0.34);
+}
+
+.nav-sos-btn[aria-current="page"] {
+  box-shadow: 0 0 0 2px #081b2a, 0 0 0 4px #f2c4b8;
+}
+
+/* 2. Fixed Mobile Bottom App Bar */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .site-header {
+    padding: 10px 14px;
+  }
+
+  .site-header .site-nav {
+    display: none !important;
+  }
+
+  .nav-sos-btn {
+    padding: 8px 14px;
+    font-size: 0.84rem;
+  }
+
+  body {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(8, 27, 42, 0.96);
+    border-top: 1px solid rgba(166, 227, 217, 0.22);
+    backdrop-filter: blur(20px) saturate(120%);
+    box-shadow: 0 -10px 30px rgba(2, 11, 19, 0.42);
+  }
+
+  .mobile-bottom-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    color: #b4c8d5;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-bottom-nav a svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mobile-bottom-nav a[aria-current="page"] {
+    color: #a6e3d9;
+    background: rgba(166, 227, 217, 0.14);
+  }
+
+  .analytics-choice {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* 3. Homepage 2.0 Returning-User Workspace (Sidebar + Main Stage) */
+.tracker-workspace-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.tracker-sidebar {
+  position: sticky;
+  top: 86px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(16, 44, 62, 0.88), rgba(8, 27, 42, 0.94));
+  border: 1px solid rgba(166, 227, 217, 0.24);
+  box-shadow: 0 24px 60px rgba(2, 12, 21, 0.36);
+  backdrop-filter: blur(22px);
+}
+
+.sidebar-group-label {
+  margin: 2px 10px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9fd9d0;
+}
+
+.tracker-nav-list.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.tracker-nav-list .tab {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cfe0e6;
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+.tracker-nav-list .tab:hover {
+  color: #ffffff;
+  background: rgba(166, 227, 217, 0.12);
+  border-color: rgba(166, 227, 217, 0.2);
+}
+
+.tracker-nav-list .tab.active {
+  color: #08241f;
+  background: linear-gradient(105deg, #a6e3d9, #82c2b8);
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(130, 194, 184, 0.24);
+}
+
+.sidebar-divider {
+  display: block;
+  height: 1px;
+  margin: 8px 6px;
+  background: rgba(166, 227, 217, 0.18);
+}
+
+.tracker-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.tracker-status-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+  gap: 20px;
+  align-items: center;
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(19, 51, 70, 0.9), rgba(9, 29, 44, 0.94));
+  border: 1px solid rgba(166, 227, 217, 0.3);
+  border-top: 3px solid #a6e3d9;
+  box-shadow: 0 24px 64px rgba(2, 12, 21, 0.36);
+}
+
+.status-day-count {
+  margin: 4px 0 4px;
+  color: #f6fbfa;
+  font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.status-vow {
+  margin: 10px 0 0;
+  color: #c2d7dc;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.status-secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compact-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 10px;
+}
+
+.compact-stat {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(5, 19, 30, 0.56);
+  border: 1px solid rgba(166, 227, 217, 0.16);
+}
+
+.compact-stat span {
+  display: block;
+  font-size: 0.74rem;
+  color: #9ec0c7;
+  margin-bottom: 3px;
+}
+
+.compact-stat strong {
+  color: #f4faf9;
+  font-size: 1.12rem;
+}
+
+/* Mobile quick tool switcher & drawer (hidden on desktop) */
+.mobile-tool-bar,
+.mobile-tools-drawer {
+  display: none;
+}
+
+/* Expandable Today's Insight inside #todayPanel */
+.today-insight-disclosure {
+  margin-top: 22px;
+  padding: 16px 18px !important;
+  border-radius: 14px;
+  background: rgba(7, 24, 37, 0.68) !important;
+  border: 1px solid rgba(166, 227, 217, 0.22) !important;
+}
+
+.insight-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.insight-summary::-webkit-details-marker {
+  display: none;
+}
+
+.insight-summary-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.insight-expand-hint {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #a6e3d9;
+}
+
+.insight-preview-step {
+  margin: 0;
+  color: #c2d7dc;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.insight-expanded-body {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(166, 227, 217, 0.16);
+}
+
+.insight-expanded-body .daily-stage-nav {
+  margin-bottom: 14px;
+}
+
+/* Settings cards inside #settingsPanel */
+.settings-card {
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(6, 21, 33, 0.56);
+  border: 1px solid rgba(166, 227, 217, 0.18);
+}
+
+.settings-card h3 {
+  margin: 0 0 6px;
+  color: #f3f8fa;
+  font-size: 1.08rem;
+}
+
+.settings-card > p {
+  margin: 0 0 14px;
+  color: #b4c8d5;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.settings-danger {
+  border-color: rgba(242, 196, 184, 0.34);
+  background: rgba(58, 22, 26, 0.28);
+}
+
+.home-explore-strip {
+  margin-top: 32px;
+}
+
+@media (max-width: 920px) {
+  .tracker-workspace-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .tracker-sidebar {
+    display: none;
+  }
+
+  .tracker-status-strip {
+    grid-template-columns: 1fr;
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .mobile-tool-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mobile-tool-pill {
+    padding: 10px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(166, 227, 217, 0.24);
+    background: rgba(15, 42, 60, 0.86);
+    color: #d7e7ea;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-tool-pill.is-active {
+    color: #08241f;
+    background: linear-gradient(105deg, #a6e3d9, #82c2b8);
+    border-color: transparent;
+  }
+
+  .mobile-tools-drawer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(10, 31, 46, 0.96);
+    border: 1px solid rgba(166, 227, 217, 0.28);
+  }
+
+  .mobile-drawer-btn {
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(166, 227, 217, 0.18);
+    background: rgba(255, 255, 255, 0.05);
+    color: #eef6f7;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .mobile-drawer-btn.is-active {
+    color: #08241f;
+    background: #a6e3d9;
+    border-color: transparent;
+  }
+}
+
+/* 4. SOS First-Screen Rescue Console (/want-to-text-your-ex/) */
+.sos-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sos-topbar .text-link {
+  color: #a6e3d9 !important;
+  font-weight: 600;
+}
+
+.sos-first-screen {
+  margin-bottom: 28px;
+  padding: 28px 30px;
+  border-radius: 16px;
+  color: #f3f8fa;
+  background: linear-gradient(155deg, rgba(16, 44, 62, 0.94), rgba(8, 27, 42, 0.97));
+  border: 1px solid rgba(242, 196, 184, 0.34);
+  border-top: 3px solid #f2c4b8;
+  box-shadow: 0 30px 80px rgba(2, 12, 21, 0.44);
+  scroll-margin-top: 86px;
+}
+
+.sos-first-header {
+  max-width: 720px;
+  margin-bottom: 22px;
+}
+
+.sos-first-header h1 {
+  margin: 6px 0 8px;
+  color: #f7fbfa;
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  line-height: 1.12;
+}
+
+.sos-first-header p:not(.eyebrow) {
+  margin: 0;
+  color: #c2d7dc;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.sos-console-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.sos-console-panel {
+  padding: 22px;
+  border-radius: 14px;
+  background: rgba(6, 20, 31, 0.62);
+  border: 1px solid rgba(166, 227, 217, 0.2);
+}
+
+.sos-first-screen .mini-result {
+  color: #dff2ef !important;
+  background: rgba(166, 227, 217, 0.1) !important;
+  border-color: rgba(166, 227, 217, 0.24) !important;
+  border-left: 3px solid #a6e3d9 !important;
+  box-shadow: none !important;
+}
+
+.sos-first-screen .secondary-btn {
+  color: #eef7f6 !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(190, 230, 224, 0.28) !important;
+}
+
+.sos-first-screen .secondary-btn:hover {
+  background: rgba(166, 227, 217, 0.18) !important;
+}
+
+.sos-first-screen textarea {
+  color: #f6fbfa !important;
+  background: rgba(4, 15, 24, 0.72) !important;
+  border-color: rgba(166, 227, 217, 0.3) !important;
+}
+
+.sos-first-screen label span,
+.sos-first-screen #messagePrivacy,
+.sos-first-screen .sos-reality-prompt {
+  color: #b4c8d5;
+}
+
+.sos-first-screen .text-link {
+  color: #a6e3d9 !important;
+}
+
+.sos-start-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sos-next-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(166, 227, 217, 0.16);
+}
+
+.hub-showcase {
+  margin-bottom: 24px;
+}
+
+@media (max-width: 860px) {
+  .sos-first-screen {
+    padding: 20px 16px;
+  }
+
+  .sos-console-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sos-console-panel {
+    padding: 16px;
+  }
+}

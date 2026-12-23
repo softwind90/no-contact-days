@@ -63,12 +63,12 @@
         <img class="brand-mark brand-image" src="./assets/moonlit-brand-moon.png" alt="" width="36" height="36" />
         <span>No Contact Days</span>
       </a>
-      <nav class="site-nav" aria-label="SEO sections">
-        <a href="#tracker">My counter</a>
-        <a href="#sos">Need a pause?</a>
-        <a href="./tools/">Tools</a>
-        <a href="./no-contact-rule-after-breakup/">Guide</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./" aria-current="page">My Tracker</a>
+        <a href="./texting/">Texting</a>
+        <a href="./guides/">Guides</a>
       </nav>
+      <a class="nav-sos-btn" href="./want-to-text-your-ex/#unsent-message-tool" aria-label="SOS: pause before texting your ex">SOS · Pause</a>
     </header>
 
     <main class="app-shell" id="top">
@@ -163,525 +163,437 @@
       </section>
 
       <section class="dashboard hidden" id="dashboard">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">Your private counter</p>
-            <h1>No Contact Day <span id="noContactHeadline"></span></h1>
-            <p class="dashboard-subtitle">A boundary protected since <span id="lastContactDisplay"></span><span id="personContext"></span>.</p>
-          </div>
-          <div class="topbar-actions">
-            <div class="streak-reset-action">
-              <button class="secondary-btn" id="toggleStreakResetBtn" type="button" aria-describedby="streakResetHint">Reset streak</button>
-              <span id="streakResetHint">Change the start date. Keep your history.</span>
-            </div>
-            <a class="ghost-btn" href="#dataSettings">Data settings</a>
-          </div>
-        </header>
+        <div class="tracker-workspace-layout" id="tracker">
+          <aside class="tracker-sidebar" aria-label="Tracker tools">
+            <p class="sidebar-group-label">My Tracker</p>
+            <nav class="tabs tracker-nav-list" aria-label="Tracker tools navigation">
+              <button class="tab active" data-tab="today" type="button">Today</button>
+              <button class="tab" data-tab="calendar" type="button">Calendar</button>
+              <button class="tab" data-tab="letters" type="button">Unsent Chat</button>
+              <button class="tab" data-tab="reality" type="button">Reality Check</button>
+              <button class="tab" data-tab="vault" type="button">Memory Vault</button>
+              <button class="tab" data-tab="timeline" type="button">Progress &amp; Insights</button>
+              <button class="tab" data-tab="share" type="button">Milestone Card</button>
+              <span class="sidebar-divider" aria-hidden="true"></span>
+              <button class="tab tab-settings" data-tab="settings" type="button">Settings &amp; Backup</button>
+            </nav>
+          </aside>
 
-        <section class="streak-reset-panel hidden" id="streakResetPanel" aria-label="Reset no contact streak without losing history">
-          <div class="panel-heading">
-            <p class="eyebrow">Clean reset</p>
-            <h2>Restart your streak while keeping your history</h2>
-            <p>Your check-ins, unsent letters, memory vault, and longest streak record stay saved.</p>
-          </div>
-          <form id="streakResetForm" class="stack-form" novalidate>
-            <div class="two-col">
-              <label>
-                <span>New last contact date</span>
-                <input name="newLastContactDate" id="resetStreakDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" required />
-              </label>
-              <label>
-                <span>What triggered contact? (optional)</span>
-                <input name="trigger" type="text" maxlength="120" placeholder="e.g. Late night loneliness, saw their post" />
-              </label>
-            </div>
-            <div class="date-quick-picks" aria-label="Reset date shortcuts">
-              <button class="chip-btn" type="button" data-quick-date="today" data-target="#resetStreakDate">Today</button>
-              <button class="chip-btn" type="button" data-quick-date="yesterday" data-target="#resetStreakDate">Yesterday</button>
-              <label class="chip-btn date-picker-chip">
-                <span>Pick date</span>
-                <input type="date" class="native-date-proxy" data-proxy-target="#resetStreakDate" aria-label="Pick reset date from calendar" />
-              </label>
-            </div>
-            <p class="form-error" id="streakResetError" role="alert"></p>
-            <div class="button-row">
-              <button class="primary-btn" id="holdConfirmResetBtn" type="button"><span>Hold 2s · Confirm Clean Reset</span></button>
-              <button class="secondary-btn" id="cancelStreakResetBtn" type="button">Cancel</button>
-            </div>
-            <p class="hold-hint">Press and hold for 2 seconds to avoid accidental resets.</p>
-          </form>
-        </section>
-
-        <nav class="quick-actions" aria-label="Today's no contact actions">
-          <button class="primary-btn" id="checkinShortcut" type="button">Check In Today</button>
-          <a class="urge-action" href="./want-to-text-your-ex/" data-event="home_dashboard_texting_urge">I Want to Text My Ex</a>
-          <button class="secondary-btn" id="progressShortcut" type="button">View Calendar</button>
-        </nav>
-
-        <section class="hero-grid" id="tracker">
-          <article class="day-card">
-            <div class="ambient-lines" aria-hidden="true"></div>
-            <p class="small-label">Your no contact streak</p>
-            <strong>Day <span id="heroNoContactDays"></span></strong>
-            <p class="live-timer" id="liveTimer"></p>
-            <p id="heroMessage">You do not have to feel healed today. You only have to stay close to yourself.</p>
-            <div class="hero-meta-badges">
-              <span class="next-milestone" id="nextMilestone"></span>
-              <span class="best-streak-badge hidden" id="bestStreakBadge"></span>
-            </div>
-          </article>
-          <div class="stats-grid">
-            <article>
-              <span>Days since breakup</span>
-              <strong><span id="daysApart"></span></strong>
-            </article>
-            <article>
-              <span>Together for</span>
-              <strong><span id="togetherDays"></span></strong>
-            </article>
-            <article>
-              <span>Check-ins</span>
-              <strong><span id="checkinCount"></span></strong>
-            </article>
-            <article>
-              <span>Saved memories</span>
-              <strong><span id="vaultCount"></span></strong>
-            </article>
-          </div>
-        </section>
-
-        <section class="daily-stage-card" id="dailyStageCard" aria-label="Today's recovery stage briefing">
-          <div class="daily-stage-head">
-            <div class="daily-stage-meta">
-              <span class="phase-pill" id="dailyPhasePill">Phase 1</span>
-              <span class="daily-stage-day-label" id="dailyStageDayLabel">Today · Day 0</span>
-            </div>
-            <div class="daily-stage-nav" aria-label="Browse unlocked days">
-              <button class="chip-btn" id="stagePrevDayBtn" type="button" aria-label="Previous unlocked day">&lsaquo; Prev</button>
-              <button class="chip-btn hidden" id="stageTodayBtn" type="button">Today</button>
-              <button class="chip-btn" id="stageNextDayBtn" type="button" aria-label="Next unlocked day">Next &rsaquo;</button>
-              <a class="text-link stage-timeline-link" href="./breakup-recovery-timeline/">Full timeline</a>
-            </div>
-          </div>
-
-          <h2 class="daily-stage-title" id="dailyStageTitle">Closing the loop</h2>
-
-          <div class="daily-stage-columns">
-            <article class="stage-insight-box">
-              <span class="stage-box-label">What is happening today</span>
-              <p id="dailyStageHappening"></p>
-            </article>
-            <article class="stage-insight-box">
-              <span class="stage-box-label">One small step today</span>
-              <p id="dailyStageAction"></p>
-              <a class="text-link hidden" id="dailyStageGuideLink" href="./no-contact-rule-after-breakup/">Read guide</a>
-            </article>
-          </div>
-
-          <div class="daily-stage-footer">
-            <p class="daily-stage-reminder" id="dailyStageReminder"></p>
-            <span class="tomorrow-teaser" id="dailyStageTeaser"></span>
-          </div>
-        </section>
-
-        <nav class="tabs" aria-label="Tracker tools">
-          <button class="tab active" data-tab="today" type="button">Daily Check-in</button>
-          <button class="tab" data-tab="calendar" type="button">Calendar</button>
-          <button class="tab" data-tab="letters" type="button">Unsent Chat</button>
-          <button class="tab" data-tab="reality" type="button">Reality Check</button>
-          <button class="tab" data-tab="vault" type="button">Memory Vault</button>
-          <button class="tab" data-tab="timeline" type="button">Timeline</button>
-          <button class="tab" data-tab="share" type="button">Milestone Card</button>
-        </nav>
-
-        <section class="workspace">
-          <article class="panel tab-panel" id="todayPanel">
-            <div class="panel-heading">
-              <p class="eyebrow">Daily Check-in</p>
-              <h2>How are you today?</h2>
-            </div>
-            <form id="checkinForm" class="stack-form">
-              <label>
-                <span>How much do you miss them? <b id="missValue">5</b>/10</span>
-                <input name="missLevel" id="missLevel" type="range" min="0" max="10" value="5" />
-              </label>
-              <label class="checkbox-row">
-                <input name="urge" type="checkbox" />
-                <span>I felt the urge to contact them today</span>
-              </label>
-              <label>
-                <span>One thought you are not sending</span>
-                <textarea name="note" maxlength="140" placeholder="Write it here instead of sending it."></textarea>
-              </label>
-              <button class="primary-btn" type="submit">Save Today</button>
-            </form>
-            <div class="soft-result" id="todayResult"></div>
-          </article>
-
-          <article class="panel tab-panel hidden" id="calendarPanel">
-            <div class="panel-heading calendar-panel-head">
-              <div>
-                <p class="eyebrow">No Contact Calendar</p>
-                <h2 id="calendarMonthLabel">Month</h2>
+          <div class="tracker-main">
+            <section class="tracker-status-strip" aria-label="Current no contact streak">
+              <div class="status-primary">
+                <p class="eyebrow">Your private streak</p>
+                <h2 class="status-day-count">Day <span id="heroNoContactDays">0</span></h2>
+                <p class="live-timer" id="liveTimer"></p>
+                <p class="dashboard-subtitle">Protected since <span id="lastContactDisplay"></span><span id="personContext"></span>.</p>
+                <p class="status-vow" id="heroMessage">You do not have to feel healed today. You only have to stay close to yourself.</p>
               </div>
-              <div class="calendar-nav">
-                <button class="secondary-btn" id="calPrevMonth" type="button" aria-label="Previous month">&lsaquo;</button>
-                <button class="secondary-btn" id="calTodayMonth" type="button">Today</button>
-                <button class="secondary-btn" id="calNextMonth" type="button" aria-label="Next month">&rsaquo;</button>
-              </div>
-            </div>
-            <div class="calendar-weekdays" aria-hidden="true">
-              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-            </div>
-            <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="No contact calendar days"></div>
-            <div class="calendar-legend" aria-label="Calendar legend">
-              <span><i class="legend-swatch swatch-streak"></i>No contact day</span>
-              <span><i class="legend-swatch swatch-checkin"></i>Check-in saved</span>
-              <span><i class="legend-swatch swatch-urge"></i>Urge resisted</span>
-            </div>
-            <div class="soft-result" id="calendarDayDetail">Select any highlighted day to review its streak day or check-in note.</div>
-          </article>
-
-          <article class="panel tab-panel hidden" id="lettersPanel">
-            <div class="panel-heading">
-              <p class="eyebrow">Unsent Chat · Never Delivered</p>
-              <h2>Say everything you want—without sending it to them</h2>
-            </div>
-            <div class="sim-chat-shell" aria-label="Simulated unsent chat sandbox">
-              <div class="sim-chat-topbar">
-                <div class="sim-chat-recipient">
-                  <span class="sim-chat-avatar" aria-hidden="true">☾</span>
-                  <div>
-                    <strong>To: <span id="chatRecipientName">Someone</span></strong>
-                    <span>Private offline sandbox · Messages never leave this device</span>
+              <div class="status-secondary">
+                <div class="hero-meta-badges">
+                  <span class="next-milestone" id="nextMilestone"></span>
+                  <span class="best-streak-badge hidden" id="bestStreakBadge"></span>
+                </div>
+                <div class="compact-stats-row">
+                  <div class="compact-stat">
+                    <span>Days apart</span>
+                    <strong id="daysApart">0</strong>
+                  </div>
+                  <div class="compact-stat hidden" id="togetherStatItem">
+                    <span>Together</span>
+                    <strong id="togetherDays">Not set</strong>
+                  </div>
+                  <div class="compact-stat">
+                    <span>Check-ins</span>
+                    <strong id="checkinCount">0</strong>
+                  </div>
+                  <div class="compact-stat">
+                    <span>Memories</span>
+                    <strong id="vaultCount">0</strong>
                   </div>
                 </div>
-                <span class="sim-chat-pill">Not sent</span>
               </div>
-              <div class="sim-chat-stream" id="lettersList" aria-live="polite"></div>
-              <form id="letterForm" class="sim-chat-composer">
-                <textarea name="letter" id="letterInput" maxlength="320" placeholder="Type the text you wish you could send..."></textarea>
-                <div class="button-row">
-                  <button class="primary-btn" type="submit" data-mode="seal">Send to Self (Never Sent)</button>
-                  <button class="secondary-btn" id="holdSealLetterBtn" type="button"><span>Hold 2s · Seal 30 Days</span></button>
+            </section>
+
+            <div class="mobile-tool-bar" aria-label="Quick tool switcher">
+              <button class="mobile-tool-pill is-active" data-mobile-tab="today" type="button">Today</button>
+              <button class="mobile-tool-pill" data-mobile-tab="calendar" type="button">Calendar</button>
+              <button class="mobile-tool-pill" data-mobile-tab="letters" type="button">Unsent Chat</button>
+              <button class="mobile-tool-pill mobile-tool-more" id="toggleMobileToolsBtn" type="button" aria-expanded="false" aria-controls="mobileToolsDrawer">All tools &#9662;</button>
+            </div>
+
+            <div class="mobile-tools-drawer hidden" id="mobileToolsDrawer" aria-label="All tracker tools">
+              <button class="mobile-drawer-btn" data-mobile-tab="today" type="button">Today &amp; Check-in</button>
+              <button class="mobile-drawer-btn" data-mobile-tab="calendar" type="button">Calendar</button>
+              <button class="mobile-drawer-btn" data-mobile-tab="letters" type="button">Unsent Chat</button>
+              <button class="mobile-drawer-btn" data-mobile-tab="reality" type="button">Reality Check</button>
+              <button class="mobile-drawer-btn" data-mobile-tab="vault" type="button">Memory Vault</button>
+              <button class="mobile-drawer-btn" data-mobile-tab="timeline" type="button">Progress &amp; Insights</button>
+              <button class="mobile-drawer-btn" data-mobile-tab="share" type="button">Milestone Card</button>
+              <button class="mobile-drawer-btn" data-mobile-tab="settings" type="button">Settings &amp; Backup</button>
+            </div>
+
+            <section class="workspace">
+              <article class="panel tab-panel" id="todayPanel">
+                <div class="panel-heading">
+                  <p class="eyebrow">Daily Check-in</p>
+                  <h2>How are you feeling today?</h2>
                 </div>
-                <p class="hold-hint" id="letterHoldHint">Tap to hold locally, or press &amp; hold 2 seconds to lock away for 30 days.</p>
-              </form>
-            </div>
-          </article>
+                <form id="checkinForm" class="stack-form">
+                  <label>
+                    <span>How much do you miss them? <b id="missValue">5</b>/10</span>
+                    <input name="missLevel" id="missLevel" type="range" min="0" max="10" value="5" />
+                  </label>
+                  <label class="checkbox-row">
+                    <input name="urge" type="checkbox" />
+                    <span>I felt the urge to contact them today</span>
+                  </label>
+                  <label>
+                    <span>One thought you are not sending</span>
+                    <textarea name="note" maxlength="140" placeholder="Write it here instead of sending it."></textarea>
+                  </label>
+                  <div class="button-row">
+                    <button class="primary-btn" type="submit">Save today’s check-in</button>
+                    <a class="secondary-btn" href="./want-to-text-your-ex/#unsent-message-tool" data-event="home_dashboard_texting_urge">SOS · Pause before texting</a>
+                  </div>
+                </form>
+                <div class="soft-result" id="todayResult"></div>
 
-          <article class="panel tab-panel hidden" id="realityPanel">
-            <div class="panel-heading">
-              <p class="eyebrow">Reality Check · Fight the Nostalgia Filter</p>
-              <h2>Why you chose space</h2>
-              <p>When late-night longing edits out the bad parts, read your own honest reasons. These also appear automatically inside the 60-second SOS pause tool.</p>
-            </div>
-            <div class="preset-chips" aria-label="Common reality check starters">
-              <button class="chip-btn" type="button" data-reality-preset="Mixed signals kept my nervous system in constant anxiety.">Mixed signals</button>
-              <button class="chip-btn" type="button" data-reality-preset="I felt lonelier in that relationship than I do on my own.">Lonely together</button>
-              <button class="chip-btn" type="button" data-reality-preset="Their words sounded sweet, but their follow-through was inconsistent.">Inconsistent effort</button>
-              <button class="chip-btn" type="button" data-reality-preset="I kept shrinking my own boundaries just to avoid conflict.">Shrinking boundaries</button>
-            </div>
-            <form id="realityForm" class="stack-form">
-              <label>
-                <span>Add one honest reason it ended (or an ick you do not want to forget)</span>
-                <textarea name="reason" id="realityInput" maxlength="200" placeholder="Write the exact truth your future self needs to remember at 2 AM..." required></textarea>
-              </label>
-              <button class="primary-btn" type="submit">Save to Reality Check</button>
-            </form>
-            <div class="list" id="realityList"></div>
-          </article>
+                <details class="daily-stage-card today-insight-disclosure" id="dailyStageCard" aria-label="Today's recovery stage insight">
+                  <summary class="insight-summary">
+                    <div class="insight-summary-top">
+                      <span class="phase-pill" id="dailyPhasePill">Phase 1</span>
+                      <span class="daily-stage-day-label" id="dailyStageDayLabel">Today · Day 0</span>
+                      <span class="insight-expand-hint">Expand insight &#9662;</span>
+                    </div>
+                    <strong class="daily-stage-title" id="dailyStageTitle">Closing the loop</strong>
+                    <p class="insight-preview-step" id="dailyStageActionPreview"></p>
+                  </summary>
+                  <div class="insight-expanded-body">
+                    <div class="daily-stage-nav" aria-label="Browse unlocked days">
+                      <button class="chip-btn" id="stagePrevDayBtn" type="button" aria-label="Previous unlocked day">&lsaquo; Prev</button>
+                      <button class="chip-btn hidden" id="stageTodayBtn" type="button">Today</button>
+                      <button class="chip-btn" id="stageNextDayBtn" type="button" aria-label="Next unlocked day">Next &rsaquo;</button>
+                      <a class="text-link stage-timeline-link" href="./breakup-recovery-timeline/">Full Day 0–365 timeline</a>
+                    </div>
+                    <div class="daily-stage-columns">
+                      <article class="stage-insight-box">
+                        <span class="stage-box-label">What may come up today</span>
+                        <p id="dailyStageHappening"></p>
+                      </article>
+                      <article class="stage-insight-box">
+                        <span class="stage-box-label">One small step today</span>
+                        <p id="dailyStageAction"></p>
+                        <a class="text-link hidden" id="dailyStageGuideLink" href="./no-contact-rule-after-breakup/">Read guide</a>
+                      </article>
+                    </div>
+                    <div class="daily-stage-footer">
+                      <p class="daily-stage-reminder" id="dailyStageReminder"></p>
+                      <span class="tomorrow-teaser" id="dailyStageTeaser"></span>
+                    </div>
+                  </div>
+                </details>
+              </article>
 
-          <article class="panel tab-panel hidden" id="vaultPanel">
-            <div class="panel-heading">
-              <p class="eyebrow">Memory Vault</p>
-              <h2>Keep the memory without reopening it every day</h2>
-            </div>
-            <form id="vaultForm" class="stack-form">
-              <div class="two-col">
-                <label>
-                  <span>Type</span>
-                  <select name="type">
-                    <option>A sentence</option>
-                    <option>A song</option>
-                    <option>A place</option>
-                    <option>A promise</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Title</span>
-                  <input name="title" maxlength="40" placeholder="e.g. The coffee shop" required />
-                </label>
-              </div>
-              <label>
-                <span>What are you sealing away?</span>
-                <textarea name="content" maxlength="220" placeholder="You do not have to delete it. You do not have to open it every day."></textarea>
-              </label>
-              <button class="primary-btn" type="submit">Add to Memory Vault</button>
-            </form>
-            <div class="list" id="vaultList"></div>
-          </article>
-
-          <article class="panel tab-panel hidden" id="timelinePanel">
-            <div class="panel-heading">
-              <p class="eyebrow">Recovery Timeline &amp; Mood Trend</p>
-              <h2>Watch the waves soften over time</h2>
-            </div>
-            <section class="trend-card" id="trendChartCard" aria-label="Missing level trend chart">
-              <div class="trend-card-head">
-                <div>
-                  <span class="stage-box-label">Missing-level trend (0–10)</span>
-                  <p class="trend-summary" id="trendSummary">Save 2 or more daily check-ins to reveal your trend curve.</p>
+              <article class="panel tab-panel hidden" id="calendarPanel">
+                <div class="panel-heading calendar-panel-head">
+                  <div>
+                    <p class="eyebrow">No Contact Calendar</p>
+                    <h2 id="calendarMonthLabel">Month</h2>
+                  </div>
+                  <div class="calendar-nav">
+                    <button class="secondary-btn" id="calPrevMonth" type="button" aria-label="Previous month">&lsaquo;</button>
+                    <button class="secondary-btn" id="calTodayMonth" type="button">Today</button>
+                    <button class="secondary-btn" id="calNextMonth" type="button" aria-label="Next month">&rsaquo;</button>
+                  </div>
                 </div>
-                <div class="calendar-legend trend-legend" aria-hidden="true">
-                  <span><i class="legend-swatch swatch-checkin"></i>Check-in</span>
+                <div class="calendar-weekdays" aria-hidden="true">
+                  <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="No contact calendar days"></div>
+                <div class="calendar-legend" aria-label="Calendar legend">
+                  <span><i class="legend-swatch swatch-streak"></i>No contact day</span>
+                  <span><i class="legend-swatch swatch-checkin"></i>Check-in saved</span>
                   <span><i class="legend-swatch swatch-urge"></i>Urge resisted</span>
                 </div>
-              </div>
-              <div id="trendChartMount"></div>
-            </section>
-            <div class="timeline" id="timelineList"></div>
-          </article>
+                <div class="soft-result" id="calendarDayDetail">Select any highlighted day to review its streak day or check-in note.</div>
+              </article>
 
-          <article class="panel tab-panel hidden" id="sharePanel">
-            <div class="panel-heading">
-              <p class="eyebrow">Milestone Card</p>
-              <h2>Create a shareable no contact card</h2>
-            </div>
-            <div class="share-card-builder">
-              <div class="share-tools">
-                <label>
-                  <span>Card message</span>
-                  <textarea id="shareText" maxlength="110"></textarea>
-                </label>
-                <label>
-                  <span>Card theme</span>
-                  <select id="shareTheme">
-                    <option value="moonlit">Moonlit Lake (Photo)</option>
-                    <option value="aurora">Midnight Orbit (Dark)</option>
-                    <option value="dawn">Dawn Mist (Light)</option>
-                  </select>
-                </label>
-                <label class="checkbox-row">
-                  <input id="hideName" type="checkbox" checked />
-                  <span>Hide their name</span>
-                </label>
-                <button class="primary-btn" id="downloadCard" type="button">Download PNG Card</button>
-                <button class="secondary-btn" id="copyToolLink" type="button">Copy Free Tool Link</button>
-                <p class="mini-result" id="copyToolLinkResult">Share the free tracker with someone who needs a pause before texting.</p>
-              </div>
-              <div class="share-preview" aria-label="Milestone card preview">
-                <div class="share-preview-top">
-                  <span>Preview</span>
-                  <span>1080 x 1350</span>
+              <article class="panel tab-panel hidden" id="lettersPanel">
+                <div class="panel-heading">
+                  <p class="eyebrow">Unsent Chat · Never Delivered</p>
+                  <h2>Say everything you want—without sending it to them</h2>
                 </div>
-                <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+                <div class="sim-chat-shell" aria-label="Simulated unsent chat sandbox">
+                  <div class="sim-chat-topbar">
+                    <div class="sim-chat-recipient">
+                      <span class="sim-chat-avatar" aria-hidden="true">☾</span>
+                      <div>
+                        <strong>To: <span id="chatRecipientName">Someone</span></strong>
+                        <span>Private offline sandbox · Messages never leave this device</span>
+                      </div>
+                    </div>
+                    <span class="sim-chat-pill">Not sent</span>
+                  </div>
+                  <div class="sim-chat-stream" id="lettersList" aria-live="polite"></div>
+                  <form id="letterForm" class="sim-chat-composer">
+                    <textarea name="letter" id="letterInput" maxlength="320" placeholder="Type the text you wish you could send..."></textarea>
+                    <div class="button-row">
+                      <button class="primary-btn" type="submit" data-mode="seal">Send to Self (Never Sent)</button>
+                      <button class="secondary-btn" id="holdSealLetterBtn" type="button"><span>Hold 2s · Seal 30 Days</span></button>
+                    </div>
+                    <p class="hold-hint" id="letterHoldHint">Tap to hold locally, or press &amp; hold 2 seconds to lock away for 30 days.</p>
+                  </form>
+                </div>
+              </article>
+
+              <article class="panel tab-panel hidden" id="realityPanel">
+                <div class="panel-heading">
+                  <p class="eyebrow">Reality Check · Fight the Nostalgia Filter</p>
+                  <h2>Why you chose space</h2>
+                  <p>When late-night longing edits out the bad parts, read your own honest reasons. These also appear automatically inside the 60-second SOS pause tool.</p>
+                </div>
+                <div class="preset-chips" aria-label="Common reality check starters">
+                  <button class="chip-btn" type="button" data-reality-preset="Mixed signals kept my nervous system in constant anxiety.">Mixed signals</button>
+                  <button class="chip-btn" type="button" data-reality-preset="I felt lonelier in that relationship than I do on my own.">Lonely together</button>
+                  <button class="chip-btn" type="button" data-reality-preset="Their words sounded sweet, but their follow-through was inconsistent.">Inconsistent effort</button>
+                  <button class="chip-btn" type="button" data-reality-preset="I kept shrinking my own boundaries just to avoid conflict.">Shrinking boundaries</button>
+                </div>
+                <form id="realityForm" class="stack-form">
+                  <label>
+                    <span>Add one honest reason it ended (or an ick you do not want to forget)</span>
+                    <textarea name="reason" id="realityInput" maxlength="200" placeholder="Write the exact truth your future self needs to remember at 2 AM..." required></textarea>
+                  </label>
+                  <button class="primary-btn" type="submit">Save to Reality Check</button>
+                </form>
+                <div class="list" id="realityList"></div>
+              </article>
+
+              <article class="panel tab-panel hidden" id="vaultPanel">
+                <div class="panel-heading">
+                  <p class="eyebrow">Memory Vault</p>
+                  <h2>Keep the memory without reopening it every day</h2>
+                </div>
+                <form id="vaultForm" class="stack-form">
+                  <div class="two-col">
+                    <label>
+                      <span>Type</span>
+                      <select name="type">
+                        <option>A sentence</option>
+                        <option>A song</option>
+                        <option>A place</option>
+                        <option>A promise</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span>Title</span>
+                      <input name="title" maxlength="40" placeholder="e.g. The coffee shop" required />
+                    </label>
+                  </div>
+                  <label>
+                    <span>What are you sealing away?</span>
+                    <textarea name="content" maxlength="220" placeholder="You do not have to delete it. You do not have to open it every day."></textarea>
+                  </label>
+                  <button class="primary-btn" type="submit">Add to Memory Vault</button>
+                </form>
+                <div class="list" id="vaultList"></div>
+              </article>
+
+              <article class="panel tab-panel hidden" id="timelinePanel">
+                <div class="panel-heading">
+                  <p class="eyebrow">Progress &amp; Insights</p>
+                  <h2>Watch the waves soften over time</h2>
+                </div>
+                <section class="trend-card" id="trendChartCard" aria-label="Missing level trend chart">
+                  <div class="trend-card-head">
+                    <div>
+                      <span class="stage-box-label">Missing-level trend (0–10)</span>
+                      <p class="trend-summary" id="trendSummary">Save 2 or more daily check-ins to reveal your trend curve.</p>
+                    </div>
+                    <div class="calendar-legend trend-legend" aria-hidden="true">
+                      <span><i class="legend-swatch swatch-checkin"></i>Check-in</span>
+                      <span><i class="legend-swatch swatch-urge"></i>Urge resisted</span>
+                    </div>
+                  </div>
+                  <div id="trendChartMount"></div>
+                </section>
+                <div class="timeline" id="timelineList"></div>
+              </article>
+
+              <article class="panel tab-panel hidden" id="sharePanel">
+                <div class="panel-heading">
+                  <p class="eyebrow">Milestone Card</p>
+                  <h2>Create a shareable no contact card</h2>
+                </div>
+                <div class="share-card-builder">
+                  <div class="share-tools">
+                    <label>
+                      <span>Card message</span>
+                      <textarea id="shareText" maxlength="110"></textarea>
+                    </label>
+                    <label>
+                      <span>Card theme</span>
+                      <select id="shareTheme">
+                        <option value="moonlit">Moonlit Lake (Photo)</option>
+                        <option value="aurora">Midnight Orbit (Dark)</option>
+                        <option value="dawn">Dawn Mist (Light)</option>
+                      </select>
+                    </label>
+                    <label class="checkbox-row">
+                      <input id="hideName" type="checkbox" checked />
+                      <span>Hide their name</span>
+                    </label>
+                    <button class="primary-btn" id="downloadCard" type="button">Download PNG Card</button>
+                    <button class="secondary-btn" id="copyToolLink" type="button">Copy Free Tool Link</button>
+                    <p class="mini-result" id="copyToolLinkResult">Share the free tracker with someone who needs a pause before texting.</p>
+                  </div>
+                  <div class="share-preview" aria-label="Milestone card preview">
+                    <div class="share-preview-top">
+                      <span>Preview</span>
+                      <span>1080 x 1350</span>
+                    </div>
+                    <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+                  </div>
+                </div>
+              </article>
+
+              <article class="panel tab-panel hidden" id="settingsPanel">
+                <div class="panel-heading">
+                  <p class="eyebrow">Settings &amp; Local Data</p>
+                  <h2>Manage your start date, backup, or reset</h2>
+                  <p>Everything stays stored only in this browser. Nothing is uploaded to a server.</p>
+                </div>
+
+                <section class="settings-card" id="streakResetPanel" aria-label="Clean streak reset">
+                  <h3>Change start date / Clean streak reset</h3>
+                  <p>Restart your streak while keeping your check-ins, unsent messages, memory vault, and longest streak record intact.</p>
+                  <form id="streakResetForm" class="stack-form" novalidate>
+                    <div class="two-col">
+                      <label>
+                        <span>New last contact date</span>
+                        <input name="newLastContactDate" id="resetStreakDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" required />
+                      </label>
+                      <label>
+                        <span>What triggered contact? (optional)</span>
+                        <input name="trigger" type="text" maxlength="120" placeholder="e.g. Late night loneliness, saw their post" />
+                      </label>
+                    </div>
+                    <div class="date-quick-picks" aria-label="Reset date shortcuts">
+                      <button class="chip-btn" type="button" data-quick-date="today" data-target="#resetStreakDate">Today</button>
+                      <button class="chip-btn" type="button" data-quick-date="yesterday" data-target="#resetStreakDate">Yesterday</button>
+                      <label class="chip-btn date-picker-chip">
+                        <span>Pick date</span>
+                        <input type="date" class="native-date-proxy" data-proxy-target="#resetStreakDate" aria-label="Pick reset date from calendar" />
+                      </label>
+                    </div>
+                    <p class="form-error" id="streakResetError" role="alert"></p>
+                    <div class="button-row">
+                      <button class="primary-btn" id="holdConfirmResetBtn" type="button"><span>Hold 2s · Confirm Clean Reset</span></button>
+                    </div>
+                    <p class="hold-hint">Press and hold for 2 seconds to avoid accidental resets.</p>
+                  </form>
+                </section>
+
+                <section class="settings-card" aria-label="Local JSON backup">
+                  <h3>Export or import JSON backup</h3>
+                  <p>Export a local copy before switching devices or clearing browser storage.</p>
+                  <div class="backup-actions">
+                    <button class="secondary-btn" id="exportBackupBtn" type="button">Export JSON</button>
+                    <label class="secondary-btn backup-import-label">
+                      <span>Import JSON</span>
+                      <input id="importBackupInput" type="file" accept="application/json,.json" hidden />
+                    </label>
+                  </div>
+                  <p class="mini-result hidden" id="backupStatus" role="status"></p>
+                </section>
+
+                <section class="settings-card settings-danger" id="dataSettings" aria-label="Clear all tracker data">
+                  <h3>Clear all tracker data</h3>
+                  <p>Permanently removes your profile, check-ins, unsent messages, memories, and streak history from this browser. Export a backup above first if you want a copy.</p>
+                  <button class="ghost-btn" id="resetBtn" type="button">Clear all tracker data</button>
+                </section>
+              </article>
+            </section>
+
+            <section class="backup-bar pwa-banner hidden" id="installPwaBanner" aria-label="Install app on home screen">
+              <div class="backup-copy">
+                <strong>Keep your counter one tap away</strong>
+                <span id="installPwaMessage">Install No Contact Days on your home screen for one-tap offline check-ins.</span>
               </div>
-            </div>
-          </article>
-        </section>
-
-        <section class="backup-bar pwa-banner hidden" id="installPwaBanner" aria-label="Install app on home screen">
-          <div class="backup-copy">
-            <strong>Keep your counter one tap away</strong>
-            <span id="installPwaMessage">Install No Contact Days on your home screen for one-tap offline check-ins.</span>
+              <div class="backup-actions">
+                <button class="primary-btn" id="installPwaBtn" type="button">Add to Home Screen</button>
+                <button class="secondary-btn" id="dismissPwaBtn" type="button">Not now</button>
+              </div>
+            </section>
           </div>
-          <div class="backup-actions">
-            <button class="primary-btn" id="installPwaBtn" type="button">Add to Home Screen</button>
-            <button class="secondary-btn" id="dismissPwaBtn" type="button">Not now</button>
-          </div>
-        </section>
-
-        <details class="data-settings" id="dataSettings">
-          <summary>Data settings</summary>
-          <div class="data-settings-body">
-            <h2>Clear all tracker data</h2>
-            <p>This removes your profile, check-ins, unsent messages, memories, and streak history from this browser. Export a backup below if you want to keep a copy.</p>
-            <button class="ghost-btn" id="resetBtn" type="button">Clear all tracker data</button>
-          </div>
-        </details>
-
-        <section class="backup-bar" aria-label="Local data backup">
-          <div class="backup-copy">
-            <strong>Local backup</strong>
-            <span>Your entries stay only in this browser. Export a JSON copy before switching devices or clearing storage.</span>
-          </div>
-          <div class="backup-actions">
-            <button class="secondary-btn" id="exportBackupBtn" type="button">Export JSON</button>
-            <label class="secondary-btn backup-import-label">
-              <span>Import JSON</span>
-              <input id="importBackupInput" type="file" accept="application/json,.json" hidden />
-            </label>
-          </div>
-          <p class="mini-result hidden" id="backupStatus" role="status"></p>
-        </section>
-      </section>
-
-      <div class="section-heading tool-path-heading">
-        <p class="eyebrow">More support when you need it</p>
-        <h2>Choose the next useful step</h2>
-      </div>
-      <section class="conversion-grid" aria-label="Start with a no contact tool">
-        <a class="conversion-card featured-tool-card" href="./no-contact-calculator/" data-event="home_path_calculator">
-          <span>01</span>
-          <strong>Calculate your exact streak</strong>
-          <p>Check your no-contact day count and the next milestone without starting a full tracker.</p>
-        </a>
-        <a class="conversion-card" href="./want-to-text-your-ex/" data-event="home_path_pause">
-          <span>02</span>
-          <strong>Pause before texting</strong>
-          <p>Use a 60-second reset before sending a message you may regret.</p>
-        </a>
-        <a class="conversion-card" href="./no-contact-rule-after-breakup/">
-          <span>03</span>
-          <strong>Set a clear boundary</strong>
-          <p>Decide what counts as contact, necessary exceptions, and when to review the rule.</p>
-        </a>
-      </section>
-
-      <section class="sos-panel" id="sos" aria-label="Immediate no contact help">
-        <div>
-          <p class="eyebrow">I need help now</p>
-          <h2>Before you text your ex, put the urge here for 60 seconds.</h2>
-          <p>
-            This is the quick pause between the impulse and the message. Name what triggered you, write the text here
-            instead, and come back to your no-contact streak before deciding anything.
-          </p>
-        </div>
-        <div class="sos-actions" aria-label="Common urgent breakup moments">
-          <a href="./want-to-text-your-ex/" data-event="sos_unsent_letter">Write an unsent letter</a>
-          <a href="./no-contact-tracker/" data-event="sos_check_streak">Check my no-contact streak</a>
-          <a href="./want-to-text-your-ex/" data-event="sos_want_to_text">I want to text my ex</a>
         </div>
       </section>
 
-      <section class="seo-grid" id="calculator" aria-label="Breakup recovery tools">
-        <article>
-          <p class="eyebrow">Breakup days calculator</p>
-          <h2>How many days has it been since your breakup?</h2>
-          <p>
-            Enter your breakup date once and the tracker calculates your breakup day count automatically. It also
-            tracks relationship length and no-contact days, so you can see progress without doing the math yourself.
-          </p>
-        </article>
-        <article>
-          <p class="eyebrow">No contact rule</p>
-          <h2>Follow the no contact rule after a breakup</h2>
-          <p>
-            A visible streak can make the next hard hour easier. Use daily check-ins, milestone cards, and unsent
-            letters to protect the boundary when the urge to text your ex gets loud.
-          </p>
-          <a class="text-link" href="./no-contact-rule-after-breakup/">Read the no contact rule after breakup guide</a>
-        </article>
-        <article id="letters">
-          <p class="eyebrow">Unsent letter to ex</p>
-          <h2>Write the message without sending it</h2>
-          <p>
-            The unsent letter tool gives the feeling somewhere to go. Seal the letter privately or schedule it for 30
-            days later, when the moment has passed and you can read it with more distance.
-          </p>
-        </article>
-      </section>
-
-      <aside class="ad-slot" aria-label="Advertisement placeholder">
-        <span>Advertisement</span>
-        <strong>Future ad placement</strong>
-      </aside>
-
-      <section class="intent-grid" aria-label="Popular no contact guides">
-        <article id="want-to-text">
-          <p class="eyebrow">Want to text your ex?</p>
-          <h2>Pause before sending the message</h2>
-          <p>
-            The urge usually peaks, crests, and fades. Write the message in the unsent letter tool, wait, then decide
-            from a calmer place.
-          </p>
-          <a href="./want-to-text-your-ex/">Use the unsent letter tool</a>
-        </article>
-        <article id="day-7">
-          <p class="eyebrow">No contact day 7</p>
-          <h2>The first week is a real milestone</h2>
-          <p>
-            Day 7 can feel unstable because the shock is wearing off. Track the win, keep the boundary, and make the
-            progress visible.
-          </p>
-          <a href="./no-contact-day-7/">Read the day 7 guide</a>
-        </article>
-        <article id="day-30">
-          <p class="eyebrow">No contact day 30</p>
-          <h2>Start looking for patterns</h2>
-          <p>
-            By day 30, your check-ins can show what still triggers you and what has softened. Use the timeline as proof
-            that healing is happening.
-          </p>
-          <a href="./no-contact-day-30/">Read the day 30 guide</a>
-        </article>
-      </section>
-
-      <section class="guide-panel" id="guide">
-        <p class="eyebrow">Breakup recovery guide</p>
-        <h2>No contact timeline: what the first milestones mean</h2>
+      <section class="guide-panel home-explore-strip" id="guide" aria-label="No contact milestones">
+        <div class="panel-heading">
+          <p class="eyebrow">No contact timeline</p>
+          <h2>What the first milestones usually feel like</h2>
+        </div>
         <div class="guide-list">
           <article>
             <strong>Day 1</strong>
-            <p>The shock is still loud. Start the counter and write one sentence instead of reopening the conversation.</p>
-            <a href="./no-contact-day-1/">Read the day 1 guide</a>
+            <p>The shock is still loud. Get through the first 24 hours without reopening the thread.</p>
+            <a href="./no-contact-day-1/">Day 1 plan</a>
           </article>
           <article>
             <strong>Day 7</strong>
-            <p>The first week is often the hardest. A milestone card can make the progress feel real.</p>
-            <a href="./no-contact-day-7/">Read the day 7 guide</a>
+            <p>Week one is a real anchor. Notice what triggered you most and protect the win.</p>
+            <a href="./no-contact-day-7/">Day 7 guide</a>
           </article>
           <article>
             <strong>Day 14</strong>
-            <p>Two weeks is a useful point to notice which urges and triggers keep repeating.</p>
-            <a href="./no-contact-day-14/">Read the day 14 checkpoint</a>
+            <p>Two weeks reveals repeating urges and habits without constantly starting over.</p>
+            <a href="./no-contact-day-14/">Day 14 review</a>
           </article>
           <article>
             <strong>Day 30</strong>
-            <p>Patterns become easier to see. Look back at your check-ins and notice what triggers have softened.</p>
-            <a href="./no-contact-day-30/">Read the day 30 guide</a>
+            <p>Patterns become clear—review your streak calmly instead of treating Day 30 as a send button.</p>
+            <a href="./no-contact-day-30/">Day 30 review</a>
           </article>
           <article>
-            <strong>Day 100</strong>
-            <p>The story may still matter, but it no longer has to run the day. Keep what helped and leave the rest.</p>
+            <strong>Day 0–365</strong>
+            <p>Explore every recovery stage from acute withdrawal to long-term stability.</p>
+            <a href="./breakup-recovery-timeline/">Full timeline</a>
           </article>
         </div>
       </section>
 
-      <section class="related-guides" aria-label="No contact topic guides">
+      <section class="related-guides" id="sos" aria-label="Explore by goal">
         <div class="panel-heading">
           <p class="eyebrow">Explore by goal</p>
-          <h2>Three clear paths through the site</h2>
+          <h2>Tools, texting help, and guides—clearly separated</h2>
         </div>
         <div class="topic-hub-grid">
           <article class="topic-hub">
-            <strong>Count and track progress</strong>
-            <p>Start with the number, then make urges and milestones visible.</p>
+            <strong>Tools &amp; Calculators</strong>
+            <p>Count days, generate a milestone card, or add this free web app to your home screen.</p>
             <a href="./no-contact-calculator/">No contact calculator</a>
             <a href="./breakup-days-calculator/">Breakup days calculator</a>
-            <a href="./no-contact-tracker/">Free no contact tracker</a>
+            <a href="./no-contact-tracker/">Free no contact tracker app</a>
+            <a href="./no-contact-milestone-card/">Milestone card generator</a>
             <a href="./tools/">All recovery tools</a>
           </article>
           <article class="topic-hub">
-            <strong>Understand the no contact rule</strong>
-            <p>Choose a realistic boundary and know what counts as contact.</p>
-            <a href="./no-contact-rule-after-breakup/">No contact rule after breakup</a>
-            <a href="./how-long-should-i-do-no-contact/">How long should it last?</a>
-            <a href="./broke-no-contact/">Reset after breaking it</a>
-            <a href="./stop-checking-ex-social-media/">Stop checking their socials</a>
+            <strong>Texting an Ex</strong>
+            <p>Pause first, filter incoming breadcrumbs, or copy calm, low-pressure wording.</p>
+            <a href="./want-to-text-your-ex/#unsent-message-tool">60-second SOS pause</a>
+            <a href="./texting/">Texting Hub (8 scenarios)</a>
+            <a href="./what-to-text-an-ex/">11 copy-paste text examples</a>
             <a href="./what-if-my-ex-texts-me/">What if my ex texts me?</a>
+            <a href="./how-to-text-your-ex-without-looking-desperate/">Text without looking desperate</a>
           </article>
           <article class="topic-hub">
-            <strong>Handle the urge to text</strong>
-            <p>Pause, understand the trigger, and choose a message only when it has a real purpose.</p>
-            <a href="./want-to-text-your-ex/">Pause before texting</a>
-            <a href="./should-i-text-my-ex/">Should I text my ex?</a>
-            <a href="./why-do-i-want-to-text-my-ex/">Understand the urge</a>
-            <a href="./what-to-text-an-ex/">What to text your ex</a>
-            <a href="./how-to-text-your-ex-without-looking-desperate/">Text without looking desperate</a>
-            <a href="./texting-your-ex-after-no-contact/">First text after no contact</a>
-            <a href="./last-text-before-no-contact/">Last text before no contact</a>
+            <strong>Guides &amp; Boundaries</strong>
+            <p>Understand the rule, stop social media spirals, and recover cleanly after a slip.</p>
+            <a href="./guides/">Browse all guides by topic</a>
+            <a href="./no-contact-rule-after-breakup/">No contact rule after breakup</a>
+            <a href="./how-long-should-i-do-no-contact/">How long should it last?</a>
+            <a href="./stop-checking-ex-social-media/">Stop checking their socials</a>
+            <a href="./broke-no-contact/">Reset after breaking no contact</a>
           </article>
         </div>
       </section>
@@ -698,18 +610,26 @@
           </p>
         </div>
         <nav class="footer-links" aria-label="Footer links">
-          <a href="./tools/">Tools</a>
-          <a href="./no-contact-tracker/">Tracker</a>
+          <a href="./">My Tracker</a>
+          <a href="./texting/">Texting</a>
+          <a href="./guides/">Guides</a>
+          <a href="./tools/">All Tools</a>
           <a href="./no-contact-calculator/">Calculator</a>
-          <a href="./want-to-text-your-ex/">SOS pause</a>
+          <a href="./want-to-text-your-ex/#unsent-message-tool">SOS pause</a>
           <a href="./no-contact-milestone-card/">Milestone card</a>
-          <a href="./no-contact-rule-after-breakup/">No contact rule</a>
           <a href="./about/">About</a>
           <a href="./editorial-policy/">Editorial policy</a>
           <a href="./privacy/">Privacy</a>
         </nav>
       </div>
     </footer>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Tracker</span></a>
+      <a href="./texting/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.5-4.5A8 8 0 1 1 21 12Z"/></svg><span>Texting</span></a>
+      <a href="./guides/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg><span>Guides</span></a>
+      <a href="./tools/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>More</span></a>
+    </nav>
 
     <script src="./analytics.js"></script>
     <script src="./date-utils.js"></script>
