@@ -5064,3 +5064,211 @@ body:not(.home-page) .faq-list details[open] {
     padding: 16px;
   }
 }
+
+/* ==========================================================================
+   Unified Moonlit Dark Surfaces — Eliminate White-Slab Color Clash Sitewide
+   ========================================================================== */
+
+body:not(.home-page) .article-hero {
+  padding: 32px 36px;
+}
+
+body:not(.home-page) .article-hero h1 {
+  font-size: clamp(2rem, 3.8vw, 3.15rem);
+  line-height: 1.12;
+  margin-bottom: 14px;
+}
+
+body:not(.home-page) .article-body,
+body:not(.home-page) .topic-list,
+body:not(.home-page) .related-guides,
+body:not(.home-page) .guide-panel {
+  color: #c7dae0;
+  background: linear-gradient(155deg, rgba(15, 39, 56, 0.92), rgba(9, 27, 41, 0.96));
+  border: 1px solid rgba(166, 227, 217, 0.2);
+  border-top: 2px solid rgba(166, 227, 217, 0.36);
+  border-radius: 14px;
+  box-shadow:
+    0 26px 70px rgba(2, 12, 21, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px) saturate(112%);
+}
+
+body:not(.home-page) .article-body h2,
+body:not(.home-page) .article-body h3,
+body:not(.home-page) .related-guides h2,
+body:not(.home-page) .guide-panel h2,
+body:not(.home-page) .tool-card span,
+body:not(.home-page) .topic-hub strong,
+body:not(.home-page) .step-card strong,
+body:not(.home-page) .comparison-list strong,
+body:not(.home-page) .faq-list summary,
+body:not(.home-page) .message-checker strong,
+body:not(.home-page) .urge-box strong,
+body:not(.home-page) .policy-list strong,
+body:not(.home-page) .template-quote {
+  color: #f2f8f9;
+}
+
+body:not(.home-page) .article-body p,
+body:not(.home-page) .article-body li,
+body:not(.home-page) .tool-card p,
+body:not(.home-page) .topic-hub p,
+body:not(.home-page) .step-card p,
+body:not(.home-page) .comparison-list p,
+body:not(.home-page) .faq-list p,
+body:not(.home-page) .checkbox-row span,
+body:not(.home-page) .template-note {
+  color: #bdd2da;
+}
+
+body:not(.home-page) .text-link,
+body:not(.home-page) .topic-hub > a,
+body:not(.home-page) .related-list a,
+body:not(.home-page) .guide-list a {
+  color: #9ee0d5;
+}
+
+body:not(.home-page) .text-link:hover,
+body:not(.home-page) .topic-hub > a:hover,
+body:not(.home-page) .related-list a:hover,
+body:not(.home-page) .guide-list a:hover {
+  color: #ffffff;
+}
+
+body:not(.home-page) .topic-hub > a::after {
+  color: #9ee0d5;
+}
+
+body:not(.home-page) .tool-card,
+body:not(.home-page) .topic-hub,
+body:not(.home-page) .step-card,
+body:not(.home-page) .guide-list article,
+body:not(.home-page) .related-list a,
+body:not(.home-page) .message-checker,
+body:not(.home-page) .example-message,
+body:not(.home-page) .policy-list li,
+body:not(.home-page) .compare-table,
+body:not(.home-page) .comparison-list article,
+body:not(.home-page) .urge-box,
+body:not(.home-page) .faq-list details,
+body:not(.home-page) .template-card {
+  background: rgba(21, 51, 71, 0.68);
+  border: 1px solid rgba(166, 227, 217, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+body:not(.home-page) .tool-card:hover,
+body:not(.home-page) .topic-hub:hover,
+body:not(.home-page) .step-card:hover,
+body:not(.home-page) .related-list a:hover,
+body:not(.home-page) .template-card:hover {
+  background: rgba(27, 64, 88, 0.86);
+  border-color: rgba(166, 227, 217, 0.42);
+  box-shadow: 0 12px 28px rgba(2, 12, 21, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+body:not(.home-page) .message-checker {
+  border-left: 3px solid #a6e3d9;
+}
+
+body:not(.home-page) .faq-list details[open] {
+  background: rgba(25, 60, 82, 0.84);
+  border-color: rgba(166, 227, 217, 0.34);
+}
+
+body:not(.home-page) .mini-result {
+  color: #dff2ef;
+  background: rgba(166, 227, 217, 0.1);
+  border: 1px solid rgba(166, 227, 217, 0.22);
+  border-left: 3px solid #a6e3d9;
+  box-shadow: none;
+}
+
+body:not(.home-page) .secondary-btn,
+body:not(.home-page) .ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  color: #e8f5f4;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(190, 230, 224, 0.26);
+}
+
+body:not(.home-page) .secondary-btn:hover,
+body:not(.home-page) .ghost-btn:hover {
+  color: #ffffff;
+  background: rgba(166, 227, 217, 0.18);
+  border-color: rgba(166, 227, 217, 0.5);
+}
+
+body:not(.home-page) input,
+body:not(.home-page) textarea,
+body:not(.home-page) select {
+  color: #f4faf9;
+  background: rgba(6, 20, 31, 0.68);
+  border-color: rgba(166, 227, 217, 0.28);
+}
+
+body:not(.home-page) input::placeholder,
+body:not(.home-page) textarea::placeholder {
+  color: rgba(199, 218, 224, 0.52);
+}
+
+body:not(.home-page) .template-filter-btn {
+  background: rgba(19, 48, 67, 0.8);
+  border-color: rgba(166, 227, 217, 0.24);
+  color: #d7eaec;
+}
+
+body:not(.home-page) .template-filter-btn:hover {
+  background: rgba(28, 67, 92, 0.92);
+  border-color: rgba(166, 227, 217, 0.48);
+  color: #ffffff;
+}
+
+body:not(.home-page) .template-filter-btn.is-active {
+  background: linear-gradient(105deg, #a6e3d9, #82c2b8);
+  border-color: transparent;
+  color: #08241f;
+}
+
+body:not(.home-page) .template-badge {
+  background: rgba(166, 227, 217, 0.14);
+  color: #a6e3d9;
+}
+
+body:not(.home-page) .template-copy-btn {
+  background: rgba(166, 227, 217, 0.12);
+  border-color: rgba(166, 227, 217, 0.34);
+  color: #e6f6f4;
+}
+
+body:not(.home-page) .template-copy-btn:hover {
+  background: rgba(166, 227, 217, 0.24);
+  border-color: #a6e3d9;
+  color: #ffffff;
+}
+
+body:not(.home-page) .template-copy-btn.is-copied {
+  background: #a6e3d9;
+  border-color: #a6e3d9;
+  color: #08241f;
+}
+
+body:not(.home-page) .compare-table th,
+body:not(.home-page) .compare-table td {
+  color: #c7dae0;
+  border-color: rgba(166, 227, 217, 0.16);
+}
+
+body:not(.home-page) .compare-table th {
+  color: #f2f8f9;
+  background: rgba(10, 30, 45, 0.72);
+}
+
+.sos-next-links .secondary-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+}
