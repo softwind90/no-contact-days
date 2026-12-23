@@ -538,6 +538,10 @@ select:focus {
 .secondary-btn,
 .ghost-btn,
 .tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   min-height: 48px;
   border: 0;
   border-radius: var(--radius-sm);
