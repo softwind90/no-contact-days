@@ -985,7 +985,38 @@ $("#resetBtn").addEventListener("click", () => {
   render();
 });
 
-bindDateQuickPicks();
+function updateSetupPreview() {
+  const input = $("#setupLastContactDate");
+  const preview = $("#setupLivePreview");
+  if (!input || !preview) return;
+  const value = normalizeDateInput(input.value);
+  if (!isValidISODate(value)) {
+    preview.classList.add("hidden");
+    preview.textContent = "";
+    return;
+  }
+  const days = calendarDaysBetween(value);
+  if (days < 0) {
+    preview.classList.add("hidden");
+    preview.textContent = "";
+    return;
+  }
+  const milestoneDays = [7, 14, 30, 60, 90, 100, 180, 365];
+  const next = milestoneDays.find((d) => d > days);
+  const nextText = next
+    ? `${next - days} ${next - days === 1 ? "day" : "days"} to Day ${next}`
+    : "Over a year of no contact";
+  preview.textContent =
+    days === 0
+      ? `Day 0 today (counts full days since ${formatDate(value)}) · ${nextText}`
+      : `Day ${days} since ${formatDate(value)} · ${nextText}`;
+  preview.classList.remove("hidden");
+}
+
+$("#setupLastContactDate")?.addEventListener("input", updateSetupPreview);
+$("#setupLastContactDate")?.addEventListener("change", updateSetupPreview);
+
+bindDateQuickPicks(document, updateSetupPreview);
 
 const prefilledLastContactDate = normalizeDateInput(new URLSearchParams(location.search).get("lastContactDate") || "");
 if (!state.profile) {
@@ -998,6 +1029,7 @@ if (!state.profile) {
       $("#setupForm [name=lastContactDate]").value = savedCalculatorDate;
     }
   }
+  updateSetupPreview();
 }
 
 render();
