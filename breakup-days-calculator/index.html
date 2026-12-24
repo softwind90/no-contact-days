@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Breakup Days Calculator - Days Since Breakup</title>
-    <meta name="description" content="Calculate how many days it has been since your breakup. Free browser-based breakup days calculator with no signup." />
-    <meta property="og:title" content="No Contact Days — Breakup Days Calculator" />
-    <meta property="og:description" content="Calculate days since a breakup with No Contact Days, a private no contact tracker and calculator. No signup." />
+    <title>Breakup Days Calculator: How Many Days Since We Broke Up?</title>
+    <meta name="description" content="Free breakup days calculator and counter. See exactly how many days, weeks, and months since your breakup—plus how breakup days differ from your no-contact streak." />
+    <meta property="og:title" content="Breakup Days Calculator: How Many Days Since We Broke Up?" />
+    <meta property="og:description" content="Count exact days, weeks, and months since your breakup privately in your browser—no account or signup required." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.thenocontacttracker.com/breakup-days-calculator/" />
     <meta property="og:image" content="https://www.thenocontacttracker.com/assets/og-default.png" />
@@ -28,21 +28,53 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "How do I calculate days since breakup?",
+            "name": "How do I calculate how many days since we broke up?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Enter the breakup date and count the days between that date and today. This page calculates the number automatically."
+              "text": "Enter the date the relationship ended in the calculator above. It counts full calendar days elapsed between your breakup date and today's local date, and shows weeks and months alongside it."
             }
           },
           {
             "@type": "Question",
-            "name": "Is counting breakup days healthy?",
+            "name": "What is the difference between breakup days and no-contact days?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Counting days can help when it is used as a recovery milestone rather than a way to stay attached to the relationship."
+              "text": "Breakup days count from the date the relationship ended. No-contact days count from the last time you texted, called, replied, or met up. For example, if you broke up on May 1, texted on May 8, and check on May 10, that is 9 days since the breakup and 2 days of no contact."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does entering my breakup date overwrite my no-contact streak?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Your breakup date stays separate from your last contact date unless you explicitly choose to start or update your tracker."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is counting days since a breakup actually helpful?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It helps when you treat the number as proof that time is moving forward—even on days when grief feels frozen—rather than as a deadline for being completely over them."
             }
           }
         ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Breakup Days Calculator",
+        "url": "https://www.thenocontacttracker.com/breakup-days-calculator/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Any",
+        "description": "Free, private browser calculator to count exact days, weeks, and months since a breakup.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
       }
     </script>
   </head>
@@ -57,38 +89,28 @@
       <a class="nav-sos-btn" href="../want-to-text-your-ex/#unsent-message-tool" aria-label="SOS: pause before texting your ex">SOS · Pause</a>
     </header>
 
-    <main class="content-shell">
+    <main class="content-shell calculator-shell">
       <div class="breadcrumbs"><a href="../">Home</a> / Breakup days calculator</div>
-      <section class="article-hero">
-        <p class="eyebrow">Breakup days calculator</p>
-        <h1>How many days has it been since your breakup?</h1>
-        <p>Use this free calculator to count the days since the breakup and turn the number into a recovery milestone.</p>
-      </section>
 
-      <section class="content-grid">
-        <article class="article-body">
-          <h2>Why this number matters</h2>
-          <p>The number is not a score. It is a marker. It helps you notice that time is moving, even when your emotions feel stuck.</p>
-          <h2>What to do with your result</h2>
-          <p>If the number is small, focus on getting through the next hour without reopening the wound. If you are near day 7 or day 30, treat that as a milestone worth protecting.</p>
-          <h2>Next steps</h2>
-          <ul>
-            <li>Start a no-contact streak</li>
-            <li>Write an unsent letter instead of texting</li>
-            <li>Save a milestone card when you reach day 7 or day 30</li>
-          </ul>
-          <div class="page-cta">
-            <a class="primary-btn" href="../#top" data-event="calculator_page_start">Start full tracker</a>
-            <a class="secondary-btn" href="../no-contact-day-30/">Read about day 30</a>
+      <section class="calculator-stage" aria-label="Breakup days calculator">
+        <div class="article-hero calculator-hero-compact">
+          <p class="eyebrow">Breakup calculator · Private &amp; free</p>
+          <h1>Breakup days calculator: how many days since we broke up?</h1>
+          <p>Enter the date your relationship ended to see exact days, weeks, and months elapsed. Your date stays in your browser—never uploaded, no account required.</p>
+          <div class="trust-strip" aria-label="Calculator benefits">
+            <span>Exact days &amp; weeks</span>
+            <span>Separate from no-contact streak</span>
+            <span>Private in this browser</span>
           </div>
-        </article>
+        </div>
 
-        <aside class="mini-tool" aria-label="Breakup days calculator">
-          <p class="eyebrow">Calculator</p>
-          <h2>Days since breakup</h2>
+        <aside class="mini-tool calculator-tool" id="breakupCalculator" aria-label="Days since breakup calculator">
+          <p class="eyebrow">Days since breakup</p>
+          <h2>When did you break up?</h2>
+          <p>Counts full local calendar days since the breakup date.</p>
           <label>
             <span>Breakup date</span>
-            <input id="breakupDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" />
+            <input id="breakupDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD or YYYYMMDD" />
           </label>
           <div class="date-quick-picks" aria-label="Quick date shortcuts">
             <button class="chip-btn" type="button" data-quick-date="today" data-target="#breakupDate">Today</button>
@@ -98,8 +120,79 @@
               <input type="date" class="native-date-proxy" data-proxy-target="#breakupDate" aria-label="Pick breakup date from calendar" />
             </label>
           </div>
-          <button class="primary-btn" id="breakupButton" type="button">Calculate Days</button>
-          <div class="mini-result" id="breakupResult">Enter your breakup date.</div>
+          <button class="primary-btn" id="breakupButton" type="button">Calculate Breakup Days</button>
+          <div class="mini-result" id="breakupResult" aria-live="polite">Enter your breakup date to see your day count.</div>
+          <div class="calculator-result hidden" id="breakupBreakdown" aria-live="polite">
+            <span>Time since breakup</span>
+            <strong><span id="breakupDaysNumber">0</span> days</strong>
+            <p id="breakupWeeksSummary"></p>
+            <p id="breakupStageHint"></p>
+          </div>
+          <div class="button-row">
+            <a class="secondary-btn" href="../">Track how I’m doing</a>
+            <a class="text-link" href="../no-contact-calculator/">Count no-contact days instead?</a>
+          </div>
+        </aside>
+      </section>
+
+      <section class="content-grid">
+        <article class="article-body">
+          <h2>Breakup date or last contact date?</h2>
+          <p>These two numbers answer different questions—and keeping them separate prevents a lot of needless self-blame:</p>
+          <div class="comparison-list">
+            <article>
+              <strong>Days since breakup</strong>
+              <p>Counts from the day the relationship ended. It never resets, even if you texted about logistics or slipped up once.</p>
+            </article>
+            <article>
+              <strong>No-contact streak</strong>
+              <p>Counts from the last time you texted, called, replied, or met up. Use the <a class="text-link" href="../no-contact-calculator/">no contact calculator</a> if you want your current quiet streak.</p>
+            </article>
+          </div>
+          <div class="mini-result">
+            <strong>Example:</strong> Suppose you broke up on <strong>May 1</strong>, exchanged a final text on <strong>May 8</strong>, and check on <strong>May 10</strong>. That is <strong>9 days since the breakup</strong> and <strong>2 days of no contact</strong>. Entering your breakup date here will never overwrite your last contact date automatically.
+          </div>
+
+          <h2>Why seeing the exact number helps</h2>
+          <p>After a breakup, time stretches out strangely—four days can feel like a month, and three months can still feel raw on a lonely Sunday night. Seeing the concrete number reminds you that time really is moving forward, even on days when your feelings don’t seem to match the calendar.</p>
+          <p>Use the number as a quiet anchor, not as a deadline. If you’re wondering why grief still shows up weeks later, read <a class="text-link" href="../how-long-does-heartbreak-last/">how long heartbreak lasts</a> or slide through the <a class="text-link" href="../breakup-recovery-timeline/">Day 0–365 breakup recovery timeline</a>.</p>
+
+          <h2>What to focus on based on your day count</h2>
+          <ul>
+            <li><strong>Days 0–3:</strong> Pure stabilization. Sleep, food, water, and muting triggers matter more than big life decisions. See the <a class="text-link" href="../no-contact-day-1/">first 24 hours survival plan</a>.</li>
+            <li><strong>Days 4–14:</strong> Withdrawal waves and bargaining peak here. Keep urges out of their inbox using the <a class="text-link" href="../want-to-text-your-ex/#unsent-message-tool">60-second SOS pause</a> or <a class="text-link" href="../breakup-journal-prompts/">breakup journal prompts</a>.</li>
+            <li><strong>Days 15–30:</strong> Patterns become easier to spot. Review what still pulls you back and read the <a class="text-link" href="../no-contact-day-30/">Day 30 review guide</a> before deciding whether to reach out.</li>
+            <li><strong>Day 31 and beyond:</strong> Keep protecting your own routines. If you want a visual record of your streak, daily check-ins, and mood trend, open <a class="text-link" href="../">My Tracker</a>—or print a <a class="text-link" href="../no-contact-tracker-printable/">free 30-day printable tracker</a>.</li>
+          </ul>
+
+          <h2>Frequently asked questions</h2>
+          <div class="faq-list">
+            <details>
+              <summary>How do I calculate how many days since we broke up?</summary>
+              <p>Type or pick the date the relationship ended in the calculator above. It counts full local calendar days elapsed between that date and today, without daylight-saving drift.</p>
+            </details>
+            <details>
+              <summary>Should I count from the breakup date or the last text?</summary>
+              <p>Count from the breakup date to see how long you’ve been apart overall. Count from the last direct text, call, or reply to track your <a class="text-link" href="../no-contact-calculator/">no-contact streak</a>. In <a class="text-link" href="../">My Tracker</a>, you can keep both dates side by side.</p>
+            </details>
+            <details>
+              <summary>Does entering my breakup date here save or upload anything?</summary>
+              <p>No. Everything runs locally in your browser. Nothing is sent to a server, and your existing no-contact date is not overwritten.</p>
+            </details>
+            <details>
+              <summary>Is counting breakup days healthy?</summary>
+              <p>It helps when you use the count as evidence that you are surviving hard weeks, rather than using it to pressure yourself into feeling healed on a fixed date.</p>
+            </details>
+          </div>
+        </article>
+
+        <aside class="mini-tool" aria-label="Continue tracking recovery">
+          <p class="eyebrow">Go beyond one number</p>
+          <h2>Track how you’re actually feeling</h2>
+          <p>Log daily check-ins, resist texting urges, and watch the waves soften privately in your browser.</p>
+          <a class="primary-btn" href="../">Open My Tracker</a>
+          <a class="secondary-btn" href="../no-contact-tracker-printable/">Free 30-day printable sheet</a>
+          <a class="text-link" href="../breakup-recovery-timeline/">Explore Day 0–365 timeline</a>
         </aside>
       </section>
     </main>
@@ -141,17 +234,48 @@
         const input = document.querySelector("#breakupDate");
         const value = normalizeDateInput(input.value);
         const result = document.querySelector("#breakupResult");
+        const breakdown = document.querySelector("#breakupBreakdown");
         if (!isValidISODate(value)) {
+          result.classList.remove("hidden");
           result.textContent = "Use a valid date like 2026-05-01 or 20260501.";
+          breakdown.classList.add("hidden");
           return;
         }
         const days = calendarDaysBetween(value);
         if (days < 0) {
+          result.classList.remove("hidden");
           result.textContent = "The breakup date cannot be in the future.";
+          breakdown.classList.add("hidden");
           return;
         }
         input.value = value;
-        result.textContent = `It has been ${days} ${days === 1 ? "day" : "days"} since your breakup.`;
+        result.classList.add("hidden");
+        breakdown.classList.remove("hidden");
+        document.querySelector("#breakupDaysNumber").textContent = days;
+
+        const weeks = Math.floor(days / 7);
+        const remDays = days % 7;
+        const approxMonths = (days / 30.4375).toFixed(1);
+        document.querySelector("#breakupWeeksSummary").textContent =
+          days >= 30
+            ? `${weeks} weeks and ${remDays} ${remDays === 1 ? "day" : "days"} (~${approxMonths} months)`
+            : weeks >= 1
+              ? `${weeks} ${weeks === 1 ? "week" : "weeks"} and ${remDays} ${remDays === 1 ? "day" : "days"}`
+              : days === 0
+                ? "Day 0 — the breakup was today. Focus only on tonight."
+                : `${days} full ${days === 1 ? "day" : "days"} since the breakup`;
+
+        const hint = document.querySelector("#breakupStageHint");
+        if (days <= 3) {
+          hint.textContent = "Focus on basics today: food, water, sleep, and keeping the chat archived.";
+        } else if (days < 14) {
+          hint.textContent = "Early waves can still feel intense—use the 60-second SOS pause when urges spike.";
+        } else if (days < 30) {
+          hint.textContent = "You are building distance. Notice which triggers repeat and which have softened.";
+        } else {
+          hint.textContent = "You have passed the one-month mark. Keep investing in routines that belong to you.";
+        }
+
         window.trackEvent?.("mini_breakup_days_calculated");
       }
 

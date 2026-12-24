@@ -29,6 +29,7 @@ const TEXTING_SLUGS = new Set([
 const TOOL_SLUGS = new Set([
   "tools/",
   "no-contact-tracker/",
+  "no-contact-tracker-printable/",
   "no-contact-calculator/",
   "breakup-days-calculator/",
   "no-contact-milestone-card/"

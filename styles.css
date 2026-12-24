@@ -5437,3 +5437,431 @@ body:not(.home-page) .calculator-tool .chip-btn:hover {
     gap: 14px;
   }
 }
+
+/* ==========================================================================
+   SEO Content Tools (2026-12-24): 7-Day Calendar Preview, Private Journal,
+   Responsive Rule Tables & Print-Ready 30-Day Printable Tracker
+   ========================================================================== */
+
+.calc-alt-link {
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* 1. Sample 7-Day Calendar Preview (/no-contact-tracker/) */
+.sample-week-card {
+  margin: 18px 0 26px;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(11, 33, 49, 0.88);
+  border: 1px solid rgba(166, 227, 217, 0.28);
+}
+
+.sample-week-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sample-week-head strong {
+  color: #f3f9f8;
+  font-size: 0.96rem;
+}
+
+.sample-week-head span {
+  font-size: 0.78rem;
+  color: #9ec0c7;
+}
+
+.sample-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sample-day {
+  padding: 10px 6px;
+  border-radius: 10px;
+  text-align: center;
+  background: rgba(21, 51, 71, 0.72);
+  border: 1px solid rgba(166, 227, 217, 0.2);
+}
+
+.sample-day span {
+  display: block;
+  font-size: 0.72rem;
+  color: #9ec0c7;
+}
+
+.sample-day strong {
+  display: block;
+  margin: 4px 0 2px;
+  font-size: 0.96rem;
+  color: #f3f9f8;
+}
+
+.sample-day small {
+  font-size: 0.7rem;
+  color: #9ee0d5;
+}
+
+.sample-day.is-urge {
+  border-color: rgba(242, 196, 184, 0.44);
+  background: rgba(74, 42, 46, 0.45);
+}
+
+.sample-day.is-urge small {
+  color: #f2c4b8;
+}
+
+.sample-day.is-empty {
+  opacity: 0.65;
+  border-style: dashed;
+}
+
+.sample-day.is-highlighted {
+  box-shadow: 0 0 0 2px #f2c4b8;
+}
+
+.sample-day-callout {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(166, 227, 217, 0.08);
+  border-left: 3px solid #f2c4b8;
+}
+
+.sample-day-callout strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #f6fbfa;
+  font-size: 0.92rem;
+}
+
+.sample-day-callout p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #bdd2da;
+}
+
+@media (max-width: 680px) {
+  .sample-week-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 2. Private Breakup Journal Workbench (/breakup-journal-prompts/) */
+.journal-workbench {
+  margin: 0 0 28px;
+  padding: 22px;
+  border-radius: 14px;
+  background: rgba(10, 30, 45, 0.88);
+  border: 1px solid rgba(166, 227, 217, 0.3);
+  border-top: 3px solid #a6e3d9;
+}
+
+.journal-workbench-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.journal-workbench-head h2 {
+  margin: 2px 0 0;
+}
+
+.journal-active-prompt {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(166, 227, 217, 0.1);
+  border-left: 3px solid #a6e3d9;
+  color: #e6f6f4 !important;
+  font-weight: 600;
+}
+
+.journal-saved-wrap {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(166, 227, 217, 0.16);
+}
+
+.journal-saved-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.journal-item-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.journal-saved-item small {
+  display: block;
+  margin-top: 6px;
+  color: #8fb1bc;
+  font-size: 0.78rem;
+}
+
+.prompt-group {
+  margin-bottom: 22px;
+}
+
+.prompt-group[hidden] {
+  display: none;
+}
+
+.prompt-chip-list {
+  display: grid;
+  gap: 10px;
+}
+
+.prompt-item-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(166, 227, 217, 0.2);
+  background: rgba(21, 51, 71, 0.68);
+  color: #e7f3f5;
+  text-align: left;
+  font: inherit;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.prompt-item-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(28, 67, 92, 0.9);
+  border-color: rgba(166, 227, 217, 0.48);
+  color: #ffffff;
+}
+
+/* 3. Responsive Tables (/no-contact-rule-after-breakup/) */
+.table-scroll {
+  overflow-x: auto;
+  margin: 14px 0 24px;
+  border-radius: 12px;
+}
+
+/* 4. Printable 30-Day Tracker Sheet (/no-contact-tracker-printable/) */
+.printable-sheet {
+  margin: 0 0 28px;
+  padding: 28px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #111b21;
+  border: 1px solid rgba(166, 227, 217, 0.34);
+  box-shadow: 0 28px 70px rgba(2, 12, 21, 0.42);
+}
+
+.printable-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #162834;
+}
+
+.printable-sheet-head h2 {
+  margin: 0 0 4px;
+  color: #0e1d27 !important;
+  font-size: 1.55rem;
+}
+
+.printable-sheet-head p {
+  margin: 0;
+  color: #465b67 !important;
+  font-size: 0.9rem;
+}
+
+.printable-meta-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #243844;
+  font-weight: 600;
+}
+
+.printable-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.printable-day-cell {
+  padding: 8px 9px;
+  border: 1px solid #8ea0ab;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #162834;
+  font-size: 0.76rem;
+}
+
+.printable-day-cell.is-milestone {
+  border-width: 1.5px;
+  border-color: #162834;
+  background: #f4f7f8;
+}
+
+.printable-day-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.printable-day-top strong {
+  color: #0e1d27 !important;
+  font-size: 0.82rem;
+}
+
+.printable-milestone {
+  margin-left: 3px;
+}
+
+.printable-date-blank {
+  color: #5b6e7a;
+  font-size: 0.72rem;
+}
+
+.printable-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 6px;
+  color: #263b47;
+}
+
+.printable-action-line {
+  color: #4a5f6b;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.printable-weekly h3 {
+  margin: 0 0 10px;
+  color: #0e1d27 !important;
+  font-size: 1rem;
+}
+
+.printable-weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.printable-week-box {
+  padding: 10px 12px;
+  border: 1px solid #8ea0ab;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: #20323d;
+}
+
+.printable-week-box strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #0e1d27 !important;
+}
+
+.printable-week-box p {
+  margin: 4px 0 0;
+  color: #364b57 !important;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.printable-sheet-foot {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid #c3cfd6;
+  font-size: 0.74rem;
+  color: #556874;
+  text-align: center;
+}
+
+@media (max-width: 780px) {
+  .printable-sheet {
+    padding: 16px 14px;
+  }
+
+  .printable-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .printable-weekly-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+
+  body.printable-page,
+  body.printable-page::before {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+  }
+
+  .no-print,
+  .site-header,
+  .site-footer,
+  .mobile-bottom-nav,
+  .analytics-choice,
+  .analytics-preferences {
+    display: none !important;
+  }
+
+  body.printable-page .content-shell {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .printable-sheet {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .printable-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+
+  .printable-weekly-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .printable-day-cell {
+    break-inside: avoid;
+    padding: 6px 7px !important;
+  }
+}

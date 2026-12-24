@@ -77,7 +77,7 @@ test("layout and metadata synchronizer reports zero drift across all active page
   const output = execFileSync(process.execPath, [path.join(root, "scripts/sync-layout.mjs"), "--check"], {
     encoding: "utf8"
   });
-  assert.match(output, /All 35 active pages are in sync/);
+  assert.match(output, /All 36 active pages are in sync/);
 });
 
 test("all HTML pages have valid JSON-LD, favicon, OG tags, and intact local links/assets", () => {
